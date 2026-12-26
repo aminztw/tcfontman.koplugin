@@ -89,11 +89,10 @@
 <a id="install"></a>
 ## 🚀 3 步驟安裝（只要 2 分鐘）
 
-### 步驟 1：下載外掛並改名
+### 步驟 1：下載外掛（免改名）
 
-1. 點本頁右上角綠色的 **`<> Code`** 按鈕 → 點 **`Download ZIP`**。
-2. 在電腦上解壓縮，會看到一個 `tcfontman.koplugin-main` 資料夾。
-3. 把它改名為 **`tcfontman.koplugin`**（把後面的 `-main` 刪掉就好）。
+1. 直接點這裡下載最新版：👉 **[下載 tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)**（或從本頁右側 **Releases** 下載）。
+2. 在電腦上解壓縮，就會直接得到 **`tcfontman.koplugin`** 資料夾，不用改名！
 
 ### 步驟 2：傳進閱讀器
 
@@ -163,6 +162,8 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ```bash
 git clone https://github.com/aminztw/tcfontman.koplugin.git
 ```
+
+（若從 `<> Code → Download ZIP` 下載原始碼壓縮檔，解壓後須手動將 `tcfontman.koplugin-main` 改名為 `tcfontman.koplugin`。）
 
 外掛會自動透過 `Device:isKindle()`、`Device:isKobo()`、`Device:isAndroid()` 偵測裝置，並支援在「原生系統共用模式」與「KOReader 專用隔離模式」間切換：
 
