@@ -130,15 +130,6 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ```
 </details>
 
-## 🧩 相關外掛與 KOReader TW
-
-| 專案 | 簡介 |
-| --- | --- |
-| **[KOReader TW](https://github.com/aminztw/koreader-tw)** | 繁中直排版 KOReader（已內建下列全部四款外掛） |
-| [kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) | 連 Wi-Fi 搜尋、逛書架與下載合法中文電子書 |
-| [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) | 離線教育部與多語辭典，支援 Kobo／BOOX／HyRead 原生字典 |
-| [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) | 離線大千注音鍵盤，支援繁簡切換與選字記憶 |
-
 ## 🙏 致謝與授權
 
 - 感謝 [`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin) 與 KOReader 社群；UI 參考自 [`storefront.koplugin`](https://github.com/ultimatejimmy/storefront.koplugin) 與 [`KindleFetch`](https://github.com/justrals/KindleFetch)。
