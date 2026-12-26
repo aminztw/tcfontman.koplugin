@@ -1,31 +1,57 @@
+<div align="center">
+
 # tcfontman.koplugin — 繁中字型管理
 
-![KOReader 外掛](https://img.shields.io/badge/KOReader-%E5%A4%96%E6%8E%9B-2ea44f)
-![支援裝置](https://img.shields.io/badge/%E6%94%AF%E6%8F%B4%E8%A3%9D%E7%BD%AE-Kindle%20%7C%20Kobo%20%7C%20Android-blue)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+在 Kindle、Kobo 或 Android 閱讀器上連 Wi-Fi 直接下載並管理 15 款免費開源繁中、簡轉繁與注音字型，並與原廠書櫃共用資料夾不重複佔空間。
 
-**在 Kindle、Kobo 或 Android 閱讀器上連 Wi-Fi 直接下載繁中字型，不用再上網找載點、接電腦傳檔。**
+[![Release](https://img.shields.io/github/v/release/aminztw/tcfontman.koplugin?label=Release&style=flat-square&color=2f363d)](https://github.com/aminztw/tcfontman.koplugin/releases/latest)
+[![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android-586069?style=flat-square)](#快速安裝)
+[![License](https://img.shields.io/badge/License-MIT-586069?style=flat-square)](LICENSE)
 
-收錄 15 款免費開源字型，包含看簡體書會自動以繁體顯示的簡轉繁字型、純繁體正文與手寫字型，以及親子共讀用的注音字型。所有字型都直接從原作者 GitHub 下載，並與 Kindle／Kobo 原生系統共用資料夾，不會重複佔空間。
+[⬇️ 下載最新版](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip) · [🚀 快速安裝](#快速安裝) · [⭐ 核心特色](#核心特色) · [📚 15 款字型清單](#fonts) · [❓ 常見問題](#常見問題) · [📝 更新紀錄](CHANGELOG.md) · [🛠️ 開發說明](DEVELOPMENT.md) · [🌐 English](#english)
 
-[特色](#features) · [怎麼挑](#quick-pick) · [15 款字型清單](#fonts) · [安裝步驟](#install) · [常見問題](#faq) · [開發說明](DEVELOPMENT.md)
+</div>
 
-<table>
-  <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/home.png" width="260" alt="主畫面大字卡片" /><br /><sub>主畫面卡片（6 吋一頁 3 張）</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/detail.png" width="260" alt="詳情頁即時試讀預覽" /><br /><sub>詳情頁即時試讀（圖為注音芫荽）</sub></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/guide.png" width="260" alt="使用指南" /><br /><sub>內建 4 頁使用指南</sub></td>
-  </tr>
-</table>
+---
 
-<a id="features"></a>
-## 🔤 特色
+| <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/home.png" width="240" alt="主畫面大字卡片" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/detail.png" width="240" alt="詳情頁即時試讀預覽" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/guide.png" width="240" alt="使用指南" /> |
+| :---: | :---: | :---: |
+| **主畫面卡片**<br />大字卡片，6 吋螢幕一頁 3 張 | **詳情頁即時試讀**<br />裝完當場預覽（圖為注音芫荽） | **使用指南**<br />內建 4 頁圖解操作指引 |
+
+<a id="核心特色"></a>
+## ⭐ 核心特色
 
 - **閱讀器上直接下載安裝**：連上 Wi-Fi 點「安裝」就好，不用接電腦解壓縮或丟檔案；下載前會先檢查剩餘空間，畫面即時顯示進度、點一下就能取消。
 - **看簡體書自動轉繁體**：其中 8 款支援「簡轉繁」，套用後不必改書檔，簡體書就會直接顯示為繁體（部分也支援台灣慣用詞轉換）。
 - **專為電子紙排的大字卡片**：字大、對比清楚，6 吋 Kindle 一頁剛好顯示 3 張卡片；裝完後可以在詳情頁直接用該字型試讀預覽。
 - **不重複佔空間**：預設與 Kindle／Kobo 原生書櫃共用同一個字型資料夾，也能把裝置裡原本裝好的同名字型直接納入管理。
 - **來源單純**：外掛本身不夾帶字型檔，點安裝才從原作者 GitHub 抓檔並驗證完整性。
+
+<a id="快速安裝"></a>
+## 🚀 快速安裝
+
+> [!TIP]
+> 若使用繁中直排版 **[KOReader TW](https://github.com/aminztw/koreader-tw)**，本外掛**已內建並置於「工具 → 繁中字型管理」**；原版 KOReader 單獨安裝則位於「工具 → 更多工具 → 繁中字型管理」。
+
+### 1. 下載外掛
+
+直接下載最新版：**[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)**（也可至 [Releases 頁面](https://github.com/aminztw/tcfontman.koplugin/releases/latest) 下載）。解壓縮後會直接得到 `tcfontman.koplugin/` 資料夾，不用改名。
+
+### 2. 放進閱讀器
+
+接上傳輸線，把整個 `tcfontman.koplugin/` 資料夾複製到對應位置：
+
+- **Kindle**：`koreader/plugins/tcfontman.koplugin/`
+- **Kobo**：`.adds/koreader/plugins/tcfontman.koplugin/`（看不到 `.adds` 的話，請先在電腦開啟「顯示隱藏檔案」）
+- **Android（HyRead、文石 BOOX 等）**：`/sdcard/koreader/plugins/tcfontman.koplugin/`
+
+### 3. 重開 KOReader 並開啟
+
+重新啟動 KOReader，點上方選單 **工具 → 更多工具 → 繁中字型管理**（KOReader TW 為 **工具 → 繁中字型管理**）即可開始下載。
+
+- 上方的 `全部 / ★精選 / 簡轉繁 / 純繁體` 可以快速篩選，左右滑動或按翻頁鍵換頁。
+- 點卡片可看介紹，已安裝的字型可直接試讀效果。
+- 右上角 **說明** 有 4 頁操作指引，**設定** 可切換字型存放資料夾、測試連線或設定加速鏡像。
 
 <a id="quick-pick"></a>
 ## 🧭 不知道怎麼挑？先看這裡
@@ -77,32 +103,7 @@
 
 </details>
 
-<a id="install"></a>
-## 📥 安裝步驟
-
-### 1. 下載外掛
-
-直接下載最新版：**[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)**（也可至 [Releases 頁面](https://github.com/aminztw/tcfontman.koplugin/releases/latest) 下載）。
-
-解壓縮後會直接得到 `tcfontman.koplugin/` 資料夾，不用改名。
-
-### 2. 放進閱讀器
-
-接上傳輸線，把整個 `tcfontman.koplugin/` 資料夾複製到對應位置：
-
-- **Kindle**：`koreader/plugins/tcfontman.koplugin/`
-- **Kobo**：`.adds/koreader/plugins/tcfontman.koplugin/`（看不到 `.adds` 的話，請先在電腦開啟「顯示隱藏檔案」）
-- **Android（HyRead、文石 BOOX 等）**：`/sdcard/koreader/plugins/tcfontman.koplugin/`
-
-### 3. 重開 KOReader 並開啟
-
-重新啟動 KOReader，點上方選單 **工具 → 更多工具 → 繁中字型管理** 即可開始下載。
-
-- 上方的 `全部 / ★精選 / 簡轉繁 / 純繁體` 可以快速篩選，左右滑動或按翻頁鍵換頁。
-- 點卡片可看介紹，已安裝的字型可直接試讀效果。
-- 右上角 **說明** 有 4 頁操作指引，**設定** 可切換字型存放資料夾、測試連線或設定加速鏡像。
-
-<a id="faq"></a>
+<a id="常見問題"></a>
 ## ❓ 常見問題
 
 <details>
@@ -139,14 +140,28 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ```
 </details>
 
-## 🔗 相關外掛
+## 🧩 相關外掛與 KOReader TW
 
-- [kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) — 連 Wi-Fi 搜尋、逛書架與下載合法中文電子書（寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館與私人 OPDS）
-- [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) — 在 KOReader 直接下載教育部與多語離線辭典，支援繁簡互通與 Kobo／BOOX／HyRead 原生字典
-- [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) — 離線繁體中文注音輸入法
+| 專案 | 做什麼用 |
+| --- | --- |
+| **[KOReader TW](https://github.com/aminztw/koreader-tw)** | 繁中直排版 KOReader（已內建下列全部四款外掛與台灣直排標點、安裝腳本） |
+| [kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) | 連 Wi-Fi 搜尋、逛書架與下載合法中文電子書（寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館與私人 OPDS） |
+| [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) | 在 KOReader 直接下載教育部與多語離線辭典，支援繁簡互通與 Kobo／BOOX／HyRead 原生字典 |
+| [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) | 離線繁體中文注音輸入法 |
 
-## 📄 感謝與授權
+## 🙏 致謝與授權
 
 - 感謝各開源字型作者與維護者：[`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin) 以及 KOReader 社群。
 - 下載流程與卡片設計參考自 [`ultimatejimmy/storefront.koplugin`](https://github.com/ultimatejimmy/storefront.koplugin) 與 [`justrals/KindleFetch`](https://github.com/justrals/KindleFetch)。
 - 外掛程式碼採 [`MIT License`](LICENSE) 授權；各字型依其原始開源授權發行。版本紀錄見 [`CHANGELOG.md`](CHANGELOG.md)，技術架構與新增字型規範見 [`DEVELOPMENT.md`](DEVELOPMENT.md)。
+
+---
+
+<a id="english"></a>
+## 🌐 English
+
+**tcfontman.koplugin** is a KOReader font manager for downloading and organizing 15 free, open-source Traditional Chinese, Simplified-to-Traditional (S2T), and Bopomofo fonts directly over Wi-Fi on Kindle, Kobo, and Android e-readers.
+
+- **Key features**: Checks free space before downloading from each author's official GitHub release, supports live tap-to-cancel progress and in-app font previews, shares the native Kindle/Kobo font folder by default to save space, and offers a KOReader-only folder option to avoid system font conflicts on Android.
+- **Install**: Download **[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)**, extract `tcfontman.koplugin/` into KOReader's `plugins/` folder, restart, and open **Tools → More tools → 繁中字型管理** (pre-installed at **Tools → 繁中字型管理** in [KOReader TW](https://github.com/aminztw/koreader-tw)).
+- **Links**: [Latest release](https://github.com/aminztw/tcfontman.koplugin/releases/latest) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md) · [Font catalog (`fonts.json`)](fonts.json) · [MIT License](LICENSE)
