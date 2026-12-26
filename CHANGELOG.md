@@ -2,6 +2,14 @@
 
 本專案的版本變更紀錄會整理於此檔案。
 
+## [1.0.0] - 2026-12-26
+
+### 變更與修正
+- **修正 `Progress.Toast` 代理物件**：修復初始化與資源釋放問題，提升下載進度提示穩定度。
+- **CI 靜態檢查相容**：補齊 KOReader CI 的 `unscaled_size_check: ignore` 標記並移除 `ui.lua` 未使用的變數 `counts`。
+- **自動化 Release 打包流程**：新增 `.github/workflows/release.yml`，推送 `v*` tag 或手動觸發時自動產出 `tcfontman.koplugin.zip`、`tcfontman.koplugin.zip.sha256` 與 `plugin-manifest.json`。
+- **文件與簡介精進**：重寫外掛簡介與 README 排版、補上狀態標籤與章節圖示，並將進階與開發說明獨立為 `DEVELOPMENT.md`。
+
 ## [0.1.0] - 2026-12-26
 
 ### 新增
