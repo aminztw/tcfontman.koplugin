@@ -688,8 +688,8 @@ local function buildFontCardClass(deps)
         status = "not_installed",
         record = nil,
         catalog = nil,
-        width = 400,
-        min_height = 100,
+        width = 400, -- unscaled_size_check: ignore
+        min_height = 100, -- unscaled_size_check: ignore
         on_open_detail = nil,
         on_quick_install = nil,
         show_parent = nil,
@@ -873,7 +873,7 @@ local function buildHomeViewClass(deps, FontCard)
         local all_fonts = (catalog_data and catalog_data.fonts) or {}
         local installed_state = self.plugin.catalog:loadInstalled()
         local target_dir = self.plugin.getTargetDir and self.plugin:getTargetDir() or nil
-        local filtered, installed_count, counts = UI.filterFonts(
+        local filtered, installed_count = UI.filterFonts(
             all_fonts, self.tab, installed_state, self.plugin.catalog, target_dir, self.filter
         )
 

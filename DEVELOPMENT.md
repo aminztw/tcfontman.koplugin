@@ -156,3 +156,4 @@ tcfontman.koplugin/
 
 - **包含檔案**：`_meta.lua`、`platform.lua`、`catalog.lua`、`mirror.lua`、`progress.lua`、`downloader.lua`、`ui.lua`、`main.lua`、`fonts.json`、`LICENSE`、`CHANGELOG.md`、`README.md`
 - **排除項目**：`.git/`、`.gitignore`、`.DS_Store`、`__MACOSX`、`DEVELOPMENT.md`（維持閱讀器外掛目錄精簡）
+- **自動化發布**：推送 `v*` tag 時會自動觸發 `.github/workflows/release.yml`，打包 `tcfontman.koplugin.zip`、`tcfontman.koplugin.zip.sha256` 與 `plugin-manifest.json` 並上傳至 GitHub Release。

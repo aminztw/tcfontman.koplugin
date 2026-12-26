@@ -717,7 +717,7 @@ function TCFontMan:executeInstall(font, spec, mode, target_dir, on_done_callback
     -- Pre-check available disk space before starting the download (graceful if df unavailable).
     local dl_size = tonumber(spec.download_size)
     if dl_size and dl_size > 0 then
-        local margin = 2 * 1024 * 1024
+        local margin = 2 * 1024 * 1024 -- unscaled_size_check: ignore
         local inst_size = tonumber(spec.installed_size) or dl_size
         local need_cache = (spec.format == "zip") and (dl_size + inst_size + margin) or (dl_size + margin)
         local need_target = inst_size + margin

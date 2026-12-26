@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify _meta.lua version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          text = open("_meta.lua", "r", encoding="utf-8").read()
+          m = re.search(r'version\s*=\s*"([^"]+)"', text)
+          if not m:
+              print("ERROR: version not found in _meta.lua", file=sys.stderr)
+              sys.exit(1)
+          meta_ver = m.group(1)
+          tag = os.environ["TAG"]
+          tag_ver = tag[1:] if tag.startswith("v") else tag
+          if meta_ver != tag_ver:
+              print(f"ERROR: _meta.lua version ({meta_ver}) != tag version ({tag_ver})", file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified _meta.lua version {meta_ver} matches tag {tag}")
+          PY
+
+      - name: Package tcfontman.koplugin.zip
+        run: |
+          rm -rf dist
+          mkdir -p dist/tcfontman.koplugin
+          cp -R \
+            _meta.lua \
+            platform.lua \
+            catalog.lua \
+            mirror.lua \
+            progress.lua \
+            downloader.lua \
+            ui.lua \
+            main.lua \
+            fonts.json \
+            LICENSE \
+            CHANGELOG.md \
+            README.md \
+            dist/tcfontman.koplugin/
+
+          (
+            cd dist
+            zip -r tcfontman.koplugin.zip tcfontman.koplugin
+            sha256sum tcfontman.koplugin.zip > tcfontman.koplugin.zip.sha256
+          )
+
+          unzip -l dist/tcfontman.koplugin.zip
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/main.lua'
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/_meta.lua'
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/fonts.json'
+          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|\.git/|.*\._)'; then
+            echo "Unexpected development or metadata files found in zip"
+            exit 1
+          fi
+
+      - name: Generate plugin-manifest.json
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, re, sys
+
+          text = open("_meta.lua", "r", encoding="utf-8").read()
+          m = re.search(r'version\s*=\s*"([^"]+)"', text)
+          if not m:
+              print("ERROR: version not found in _meta.lua", file=sys.stderr)
+              sys.exit(1)
+          meta_ver = m.group(1)
+          ref = os.environ.get("GITHUB_REF", "")
+          if ref.startswith("refs/tags/v"):
+              tag = os.environ["TAG"]
+              version = tag[1:] if tag.startswith("v") else tag
+              if version != meta_ver:
+                  print(f"ERROR: _meta.lua version ({meta_ver}) != tag version ({version})", file=sys.stderr)
+                  sys.exit(1)
+          else:
+              version = meta_ver
+
+          sha_line = open("dist/tcfontman.koplugin.zip.sha256", "r", encoding="utf-8").read().strip()
+          zip_sha256 = sha_line.split()[0]
+
+          manifest = {
+              "schema_version": 1,
+              "id": "tcfontman",
+              "folder": "tcfontman.koplugin",
+              "version": version,
+              "tag": "v" + version,
+              "zip_url": f"https://github.com/aminztw/tcfontman.koplugin/releases/download/v{version}/tcfontman.koplugin.zip",
+              "zip_sha256": zip_sha256,
+              "zip_size_bytes": os.path.getsize("dist/tcfontman.koplugin.zip"),
+              "published_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "release_notes_i18n": {
+                  "zh_TW": "繁中字型管理外掛正式版本 v" + version,
+                  "en": "Traditional Chinese font manager plugin v" + version,
+              },
+          }
+
+          with open("dist/plugin-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+          cat dist/plugin-manifest.json
+
+      - name: Upload workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: tcfontman.koplugin
+          retention-days: 7
+          path: |
+            dist/tcfontman.koplugin.zip
+            dist/tcfontman.koplugin.zip.sha256
+            dist/plugin-manifest.json
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          NOTES=$(cat <<'EOF'
+          ## 繁中字型管理外掛（tcfontman.koplugin）
+
+          ### 安裝方式 / Installation
+          1. 下載下方 **`tcfontman.koplugin.zip`** 並解壓縮。
+          2. 將整個 `tcfontman.koplugin/` 資料夾複製到設備的 KOReader `plugins/` 目錄：
+             - **Kindle**：`koreader/plugins/tcfontman.koplugin/`
+             - **Kobo**：`.adds/koreader/plugins/tcfontman.koplugin/`
+             - **Android**：`/sdcard/koreader/plugins/tcfontman.koplugin/`
+          3. 重新啟動 KOReader，於 **工具 → 更多工具 → 繁中字型管理** 開啟外掛。
+
+          ---
+
+          Download **`tcfontman.koplugin.zip`**, extract `tcfontman.koplugin/` into your KOReader `plugins/` folder, restart KOReader, and open **Tools → More tools → 繁中字型管理**.
+          EOF
+          )
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/tcfontman.koplugin.zip dist/tcfontman.koplugin.zip.sha256 dist/plugin-manifest.json --clobber
+          else
+            gh release create "${TAG}" dist/tcfontman.koplugin.zip dist/tcfontman.koplugin.zip.sha256 dist/plugin-manifest.json \
+              --title "${TAG}" \
+              --notes "${NOTES}"
+          fi
