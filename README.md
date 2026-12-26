@@ -141,6 +141,7 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 
 ## 🔗 相關外掛
 
+- [kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) — 連 Wi-Fi 搜尋、逛書架與下載合法中文電子書（寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館與私人 OPDS）
 - [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) — 在 KOReader 直接下載教育部與多語離線辭典，支援繁簡互通與 Kobo／BOOX／HyRead 原生字典
 - [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) — 離線繁體中文注音輸入法
 
