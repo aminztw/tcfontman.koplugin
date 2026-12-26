@@ -1,5 +1,9 @@
 # tcfontman.koplugin — 繁中字型管理
 
+![KOReader 外掛](https://img.shields.io/badge/KOReader-%E5%A4%96%E6%8E%9B-2ea44f)
+![支援裝置](https://img.shields.io/badge/%E6%94%AF%E6%8F%B4%E8%A3%9D%E7%BD%AE-Kindle%20%7C%20Kobo%20%7C%20Android-blue)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
 **在 Kindle、Kobo 或 Android 閱讀器上連 Wi-Fi 直接下載繁中字型，不用再上網找載點、接電腦傳檔。**
 
 收錄 15 款免費開源字型，包含看簡體書會自動以繁體顯示的簡轉繁字型、純繁體正文與手寫字型，以及親子共讀用的注音字型。所有字型都直接從原作者 GitHub 下載，並與 Kindle／Kobo 原生系統共用資料夾，不會重複佔空間。
@@ -15,7 +19,7 @@
 </table>
 
 <a id="features"></a>
-## 特色
+## 🔤 特色
 
 - **閱讀器上直接下載安裝**：連上 Wi-Fi 點「安裝」就好，不用接電腦解壓縮或丟檔案；下載前會先檢查剩餘空間，畫面即時顯示進度、點一下就能取消。
 - **看簡體書自動轉繁體**：其中 8 款支援「簡轉繁」，套用後不必改書檔，簡體書就會直接顯示為繁體（部分也支援台灣慣用詞轉換）。
@@ -24,7 +28,7 @@
 - **來源單純**：外掛本身不夾帶字型檔，點安裝才從原作者 GitHub 抓檔並驗證完整性。
 
 <a id="quick-pick"></a>
-## 不知道怎麼挑？先看這裡
+## 🧭 不知道怎麼挑？先看這裡
 
 | 閱讀需求 | 建議安裝 | 說明 |
 | --- | --- | --- |
@@ -34,7 +38,7 @@
 | **親子共讀（附注音）** | **字嗨注音標楷**（近國小課本）、**注音粉圓**（檔案最小）、**888Bopomofo 注音**（簡體童書也能轉繁＋注音）、**注音芫荽** | 涵蓋課本楷體、輕量圓體與簡轉繁注音字型。 |
 
 <a id="fonts"></a>
-## 收錄的 15 款免費字型
+## 📚 收錄的 15 款免費字型
 
 全部採用免費開源授權，下載時直接連線至原作者的 GitHub 頁面（完整欄位紀錄於 [`fonts.json`](fonts.json)）。
 
@@ -74,7 +78,7 @@
 </details>
 
 <a id="install"></a>
-## 安裝步驟
+## 📥 安裝步驟
 
 ### 1. 下載外掛
 
@@ -99,7 +103,7 @@
 - 右上角 **說明** 有 4 頁操作指引，**設定** 可切換字型存放資料夾、測試連線或設定加速鏡像。
 
 <a id="faq"></a>
-## 常見問題
+## ❓ 常見問題
 
 <details>
 <summary>Kindle 裝完後，為什麼在原生書櫃看不到字型？</summary>
@@ -135,12 +139,12 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ```
 </details>
 
-## 相關外掛
+## 🔗 相關外掛
 
 - [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) — 在 KOReader 直接下載教育部與多語離線辭典，支援繁簡互通與 Kobo／BOOX／HyRead 原生字典
 - [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) — 離線繁體中文注音輸入法
 
-## 感謝與授權
+## 📄 感謝與授權
 
 - 感謝各開源字型作者與維護者：[`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin) 以及 KOReader 社群。
 - 下載流程與卡片設計參考自 [`ultimatejimmy/storefront.koplugin`](https://github.com/ultimatejimmy/storefront.koplugin) 與 [`justrals/KindleFetch`](https://github.com/justrals/KindleFetch)。
