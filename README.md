@@ -89,7 +89,7 @@
 <a id="install"></a>
 ## 🚀 3 步驟安裝（只要 2 分鐘）
 
-### 步驟 1：下載外掛（免改名）
+### 步驟 1：下載外掛
 
 1. 直接點這裡下載最新版：👉 **[下載 tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)**（或從本頁右側 **Releases** 下載）。
 2. 在電腦上解壓縮，就會直接得到 **`tcfontman.koplugin`** 資料夾，不用改名！
