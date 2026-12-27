@@ -100,8 +100,8 @@ function Platform.detect()
             shared_dir = "/mnt/onboard/fonts",
             shared_supported = true,
             default_mode = Platform.MODE_SHARED,
-            shared_note = "Kobo 原生系統（Nickel）讀取 /mnt/onboard/fonts/，多字重需遵循 FontName-Regular / Medium 命名慣例。KOReader 啟動腳本已內建掃描此目錄。",
-            post_install_note = "重啟 KOReader 後即可於 KOReader 使用；若要讓 Kobo 原生書櫃（Nickel）建立字型索引，請將裝置完整重開機。",
+            shared_note = "Kobo 原生系統（Nickel）讀取 /mnt/onboard/fonts/，且側載字型選單僅顯示英文家族名稱。KOReader 啟動腳本已內建掃描此目錄。",
+            post_install_note = "重啟 KOReader 後即可於 KOReader 使用；若要在 Kobo 原生書櫃（Nickel）使用，請將裝置完整重開機，並於字型選單中尋找英文名稱。",
         }
     elseif Device:isAndroid() then
         local home = Device.home_dir or "/sdcard"

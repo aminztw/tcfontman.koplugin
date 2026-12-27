@@ -768,6 +768,170 @@ function Downloader.isValidFontBinary(filepath)
     return false, "檔案標頭不符合 TTF / OTF 格式"
 end
 
+local function readU16BE(buf, pos)
+    local b1, b2 = buf:byte(pos, pos + 1)
+    if not b2 then
+        return nil
+    end
+    return b1 * 256 + b2
+end
+
+local function readU32BE(buf, pos)
+    local b1, b2, b3, b4 = buf:byte(pos, pos + 3)
+    if not b4 then
+        return nil
+    end
+    return ((b1 * 256 + b2) * 256 + b3) * 256 + b4
+end
+
+local function decodeUtf16BeAscii(buf, s_start, s_end)
+    local byte_len = s_end - s_start + 1
+    if byte_len <= 0 or byte_len % 2 ~= 0 then
+        return nil
+    end
+    local chars = {}
+    for i = s_start, s_end, 2 do
+        local hi, lo = buf:byte(i, i + 1)
+        if hi ~= 0 or not lo or lo < 0x20 or lo > 0x7E then
+            return nil
+        end
+        chars[#chars + 1] = string.char(lo)
+    end
+    local s = table.concat(chars):gsub("^%s+", ""):gsub("%s+$", "")
+    if s == "" then
+        return nil
+    end
+    return s
+end
+
+local function decodeMacAscii(buf, s_start, s_end)
+    if s_end < s_start then
+        return nil
+    end
+    for i = s_start, s_end do
+        local b = buf:byte(i)
+        if not b or b < 0x20 or b > 0x7E then
+            return nil
+        end
+    end
+    local s = buf:sub(s_start, s_end):gsub("^%s+", ""):gsub("%s+$", "")
+    if s == "" then
+        return nil
+    end
+    return s
+end
+
+--- Reads the ASCII family name from a TTF/OTF SFNT `name` table,
+--- matching Kobo Nickel / FreeType priority (`nameID 1` before `nameID 16`).
+function Downloader.readFontFamilyName(filepath)
+    if type(filepath) ~= "string" or filepath == "" then
+        return nil
+    end
+    local fh = io.open(filepath, "rb")
+    if not fh then
+        return nil
+    end
+
+    local hdr = fh:read(12)
+    if not hdr or #hdr < 12 then
+        fh:close()
+        return nil
+    end
+    local magic = hdr:sub(1, 4)
+    if magic ~= "\0\1\0\0" and magic ~= "OTTO" and magic ~= "true" and magic ~= "typ1" then
+        fh:close()
+        return nil
+    end
+
+    local num_tables = readU16BE(hdr, 5)
+    if not num_tables or num_tables == 0 or num_tables > 256 then
+        fh:close()
+        return nil
+    end
+
+    local dir = fh:read(num_tables * 16)
+    if not dir or #dir < num_tables * 16 then
+        fh:close()
+        return nil
+    end
+
+    local name_offset, name_length
+    for i = 0, num_tables - 1 do
+        local base = i * 16 + 1
+        if dir:sub(base, base + 3) == "name" then
+            name_offset = readU32BE(dir, base + 8)
+            name_length = readU32BE(dir, base + 12)
+            break
+        end
+    end
+
+    if not name_offset or not name_length or name_length < 6 or name_length > 512 * 1024 then
+        fh:close()
+        return nil
+    end
+
+    local ok_seek = fh:seek("set", name_offset)
+    if not ok_seek then
+        fh:close()
+        return nil
+    end
+    local nt = fh:read(name_length)
+    fh:close()
+    if not nt or #nt < 6 then
+        return nil
+    end
+
+    local fmt = readU16BE(nt, 1)
+    local count = readU16BE(nt, 3)
+    local str_off = readU16BE(nt, 5)
+    if (fmt ~= 0 and fmt ~= 1) or not count or not str_off then
+        return nil
+    end
+    if 6 + count * 12 > #nt then
+        return nil
+    end
+
+    local best_rank = nil
+    local best_name = nil
+
+    for i = 0, count - 1 do
+        local roff = 6 + i * 12 + 1
+        local pid = readU16BE(nt, roff)
+        local eid = readU16BE(nt, roff + 2)
+        local lid = readU16BE(nt, roff + 4)
+        local nid = readU16BE(nt, roff + 6)
+        local slen = readU16BE(nt, roff + 8)
+        local soff = readU16BE(nt, roff + 10)
+        if pid and eid and lid and nid and slen and soff and (nid == 1 or nid == 16) then
+            local s_start = str_off + soff + 1
+            local s_end = str_off + soff + slen
+            if s_start >= 1 and s_end <= #nt and slen > 0 then
+                local rank = nil
+                local decoded = nil
+                if pid == 3 and eid == 1 and lid == 1033 then
+                    rank = (nid == 1) and 1 or 4
+                    decoded = decodeUtf16BeAscii(nt, s_start, s_end)
+                elseif pid == 1 and eid == 0 and lid == 0 then
+                    rank = (nid == 1) and 2 or 5
+                    decoded = decodeMacAscii(nt, s_start, s_end)
+                elseif pid == 0 or (pid == 3 and eid == 1) then
+                    rank = (nid == 1) and 3 or 6
+                    decoded = decodeUtf16BeAscii(nt, s_start, s_end)
+                end
+                if rank and decoded and (not best_rank or rank < best_rank) then
+                    best_rank = rank
+                    best_name = decoded
+                    if best_rank == 1 then
+                        return best_name
+                    end
+                end
+            end
+        end
+    end
+
+    return best_name
+end
+
 local function buildLicenseWantMap(license_files)
     local map = {}
     if type(license_files) == "table" then
@@ -1145,6 +1309,7 @@ function Downloader.runInstallJob(job)
         end
     end
 
+    local font_family = Downloader.readFontFamilyName(final_font_path)
     local final_size = getFileSize(final_font_path)
     cleanup()
 
@@ -1154,6 +1319,7 @@ function Downloader.runInstallJob(job)
         used_mirror = used_mirror == true,
         filepath = final_font_path,
         target_filename = job.target_filename,
+        font_family = font_family,
         size = final_size or dl_size_or_err,
         sha256 = dl_sha,
         license_files = saved_licenses,

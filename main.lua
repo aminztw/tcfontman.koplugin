@@ -70,6 +70,19 @@ function TCFontMan:getTargetDir()
     return Platform.getTargetDir(self:getInstallMode(), self.platform_info)
 end
 
+function TCFontMan:getInstalledFontFamily(record)
+    if type(record) ~= "table" then
+        return nil
+    end
+    if type(record.font_family) == "string" and record.font_family ~= "" then
+        return record.font_family
+    end
+    if type(record.filepath) == "string" and util.fileExists(record.filepath) then
+        return Downloader.readFontFamilyName(record.filepath)
+    end
+    return nil
+end
+
 function TCFontMan:setInstallMode(mode, on_changed)
     local effective = Platform.normalizeMode(mode, self.platform_info)
     if G_reader_settings then
@@ -581,6 +594,7 @@ function TCFontMan:adoptExistingFont(font, spec, mode, target_dir, on_done_callb
         and size ~= nil and expected_size ~= nil and size == expected_size
     local recorded_version = (sha_matched or size_matched) and spec.version or "手動既有"
 
+    local font_family = Downloader.readFontFamilyName(final_path)
     local state = self.catalog:loadInstalled()
     state.items[spec.id] = {
         id = spec.id,
@@ -592,6 +606,7 @@ function TCFontMan:adoptExistingFont(font, spec, mode, target_dir, on_done_callb
         target_dir = target_dir,
         target_filename = spec.target_filename,
         filepath = final_path,
+        font_family = font_family,
         size = size,
         sha256 = actual_sha,
         source_url = spec.url,
@@ -613,6 +628,9 @@ function TCFontMan:adoptExistingFont(font, spec, mode, target_dir, on_done_callb
         "✓ 已將既有字型納入管理：" .. spec.name .. variant_suffix,
         "檔案：" .. spec.target_filename .. (size and ("（" .. formatBytes(size) .. "）") or ""),
     }
+    if self.platform_info.id == "kobo" and mode == Platform.MODE_SHARED and font_family and font_family ~= "" then
+        table.insert(lines, "Kobo 原生選單名稱：" .. font_family .. "（重開機後於 Aa 字型選單中尋找）")
+    end
     if sha_matched or size_matched then
         table.insert(lines, "版本確認：與清單版本 " .. tostring(spec.version) .. " 相符。")
     else
@@ -832,6 +850,7 @@ function TCFontMan:executeInstall(font, spec, mode, target_dir, on_done_callback
                 target_dir = target_dir,
                 target_filename = res.target_filename,
                 filepath = res.filepath,
+                font_family = res.font_family,
                 size = res.size,
                 sha256 = res.sha256,
                 source_url = spec.url,
@@ -859,7 +878,11 @@ function TCFontMan:executeInstall(font, spec, mode, target_dir, on_done_callback
             }
             if self.platform_info.id == "kobo" and mode == Platform.MODE_SHARED then
                 table.insert(msg_lines, "")
-                table.insert(msg_lines, "小提醒：Kobo 原生書櫃需完整重開機才會出現新字型。")
+                if res.font_family and res.font_family ~= "" then
+                    table.insert(msg_lines, "Kobo 原生書櫃提醒：完整重開機後，請於「Aa 字型」選單中尋找英文名稱「" .. res.font_family .. "」（Kobo 側載字型選單僅顯示英文名）。")
+                else
+                    table.insert(msg_lines, "Kobo 原生書櫃提醒：需完整重開機才會出現新字型，且側載字型選單會顯示字型的英文名稱。")
+                end
             elseif self.platform_info.id == "kindle" and mode == Platform.MODE_SHARED then
                 table.insert(msg_lines, "")
                 table.insert(msg_lines, "小提醒：Kindle 原生書櫃主要支援 AZW3 / KFX 格式書籍。")

@@ -407,7 +407,7 @@ local function getPlatformTipText(platform_info)
     if pid == "kindle" then
         return "Kindle 原生書櫃主要支援 AZW3 / KFX 書檔（不支援舊版 MOBI）。裝在共用資料夾時，KOReader 與原生書櫃會共用同一份字型，不浪費空間。"
     elseif pid == "kobo" then
-        return "裝好重啟 KOReader 就能用！若想讓 Kobo 原生書櫃也看到新字型，請完整重開機一次。"
+        return "裝好重啟 KOReader 就能用！若要在 Kobo 原生書櫃使用，請完整重開機，並在「Aa 字型」選單中找英文名稱（詳情頁會顯示）。"
     elseif pid == "android" then
         return "Android 11+ 若選共用模式，請先開啟「所有檔案存取權限」；怕與內建字型撞名維持「僅供 KOReader 使用」即可。"
     end
@@ -1459,7 +1459,11 @@ local function buildFontDetailViewClass(deps)
             UI.formatBytes(default_spec.download_size),
             tostring(self.font.license or "免費開源")
         )
-        local meta_block = deps.VerticalGroup:new{
+        local mode = self.plugin.getInstallMode and self.plugin:getInstallMode() or nil
+        local is_kobo_shared = self.plugin.platform_info and self.plugin.platform_info.id == "kobo"
+            and (mode == "shared" or (record and record.mode == "shared"))
+
+        local meta_children = {
             align = "left",
             deps.TextBoxWidget:new{
                 text = meta_line,
@@ -1477,6 +1481,19 @@ local function buildFontDetailViewClass(deps)
                 max_width = content_w,
             },
         }
+        if is_kobo_shared and (status == "installed" or status == "update_available" or status == "external") and record then
+            local kobo_family = self.plugin.getInstalledFontFamily and self.plugin:getInstalledFontFamily(record) or nil
+            if kobo_family and kobo_family ~= "" then
+                table.insert(meta_children, deps.VerticalSpan:new{ width = sc(3) })
+                table.insert(meta_children, deps.TextWidget:new{
+                    text = "Kobo 原生選單名稱：" .. kobo_family .. "（僅顯示英文）",
+                    face = deps.getFace(17, false),
+                    fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                    max_width = content_w,
+                })
+            end
+        end
+        local meta_block = deps.VerticalGroup:new(meta_children)
 
         -- 3. Live preview card (large 28pt face for comfortable reading)
         local preview_inner_w = content_w - sc(28)
@@ -1596,6 +1613,9 @@ local function buildFontDetailViewClass(deps)
             for _, w in ipairs(self.font.warnings) do
                 table.insert(desc_parts, "提醒：" .. w)
             end
+        end
+        if is_kobo_shared and status == "not_installed" then
+            table.insert(desc_parts, "Kobo 原生書櫃提醒：安裝並完整重開機後，Kobo 原生「Aa 字型」選單會顯示字型的英文名稱（安裝完成與詳情頁皆會標示）。")
         end
         local desc_text = table.concat(desc_parts, "\n\n")
 
