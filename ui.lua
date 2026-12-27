@@ -1665,7 +1665,6 @@ local function buildFontDetailViewClass(deps)
             end
             if status == "external" and record then
                 local adopt_spec = self.plugin.catalog:resolveFontTarget(self.font, record.variant)
-                local mode = self.plugin:getInstallMode()
                 table.insert(action_rows, deps.VerticalSpan:new{ width = sc(8) })
                 table.insert(action_rows, createButton(deps, {
                     text = "將既有字型納入管理（不重下）",
@@ -1681,7 +1680,6 @@ local function buildFontDetailViewClass(deps)
                 }))
             end
         elseif status == "external" and record then
-            local mode = self.plugin:getInstallMode()
             table.insert(action_rows, createButton(deps, {
                 text = "納入管理（不重下）",
                 width = content_w,
