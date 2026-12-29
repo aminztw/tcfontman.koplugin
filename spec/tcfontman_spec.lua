@@ -452,4 +452,188 @@ describe("tcfontman.koplugin core", function()
         assert.equals("/mnt/onboard/fonts", info.shared_dir)
         assert.is_true(info.shared_supported)
     end)
+
+    it("keeps B&W buttons untouched and enables Kaleido-3 palette only on color screens", function()
+        local UI = dofile("ui.lua")
+        local ok_ffi, ffi = pcall(require, "ffi")
+        local cdata_colors = {}
+        if ok_ffi then
+            pcall(ffi.cdef, "typedef struct { uint32_t v; } tf_test_rgb32;")
+            pcall(ffi.metatype, "tf_test_rgb32", {
+                __eq = function(a, b)
+                    -- Mirror KOReader Blitbuffer ColorRGB32_mt.__eq crash on nil
+                    local bv = b.v
+                    return a.v == bv
+                end,
+            })
+        end
+        local function makeColor(hex)
+            if ok_ffi then
+                if not cdata_colors[hex] then
+                    local num = tonumber((hex:gsub("^#", "")), 16) or 0
+                    cdata_colors[hex] = ffi.new("tf_test_rgb32", num)
+                end
+                return cdata_colors[hex]
+            end
+            return "COLOR:" .. tostring(hex)
+        end
+
+        local store = {}
+        _G.G_reader_settings = {
+            readSetting = function(_, k) return store[k] end,
+            saveSetting = function(_, k, v) store[k] = v end,
+        }
+
+        local function makeThemeDeps(is_color)
+            local bb = {
+                COLOR_BLACK = 0,
+                COLOR_WHITE = 1,
+                COLOR_DARK_GRAY = 2,
+                COLOR_LIGHT_GRAY = 3,
+                colorFromString = function(hex) return makeColor(hex) end,
+            }
+            return {
+                Blitbuffer = bb,
+                Device = { screen = { isColorEnabled = function() return is_color end } },
+                sc = function(v) return v end,
+                getFace = function() return {} end,
+                TextWidget = { new = function(_, o) o.getSize = function() return { w = 40, h = 20 } end return o end },
+                Button = {
+                    new = function(_, o)
+                        o.frame = { color = o.background or o.border_color }
+                        return o
+                    end,
+                },
+            }
+        end
+
+        local bw_deps = makeThemeDeps(false)
+        assert.is_false(UI.getTheme(bw_deps).is_color)
+        assert.is_nil(UI.getCategoryColor(bw_deps, { id = "bpmf_zihikai_std", category = "注音字型" }))
+
+        local c_deps = makeThemeDeps(true)
+        local c_theme = UI.getTheme(c_deps)
+        assert.is_true(c_theme.is_color)
+        assert.equals(c_deps.Blitbuffer.COLOR_BLACK, c_theme.text)
+        assert.equals(makeColor("#A85224"), c_theme.brand)
+        assert.equals(makeColor("#F6DEC9"), c_theme.primary_bg)
+        assert.equals(makeColor("#C0392B"), UI.getCategoryColor(c_deps, { id = "bpmf_zihikai_std", category = "注音字型" }))
+        assert.equals(makeColor("#1A5FA8"), UI.getCategoryColor(c_deps, { id = "fanwun_ming_medium", category = "明體" }))
+
+        store[UI.SETTING_COLOR_UI] = "bw"
+        assert.is_false(UI.getTheme(c_deps).is_color)
+        assert.is_nil(UI.getCategoryColor(c_deps, { id = "fanwun_ming_medium", category = "明體" }))
+        store[UI.SETTING_COLOR_UI] = nil
+    end)
+
+    it("uses single appbar.menu overflow button and anchored menu on HomeView", function()
+        local UI = dofile("ui.lua")
+        local created_icons = {}
+        local created_buttons = {}
+        local last_dialog = nil
+
+        local function mkWidget(kind)
+            return {
+                extend = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    return o
+                end,
+                new = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    o._kind = kind
+                    if kind == "IconWidget" and o.icon then
+                        table.insert(created_icons, o.icon)
+                    elseif kind == "Button" then
+                        table.insert(created_buttons, o)
+                        o.frame = { color = o.background or o.border_color }
+                    elseif kind == "ButtonDialog" then
+                        last_dialog = o
+                        local by_id = {}
+                        for _, row in ipairs(o.buttons or {}) do
+                            for _, entry in ipairs(row) do
+                                by_id[entry.id] = {
+                                    text = entry.text,
+                                    text_font_size = entry.text_font_size,
+                                    label_widget = { free = function() end },
+                                    label_container = { dimen = { w = 260 } },
+                                }
+                            end
+                        end
+                        o.buttontable = {
+                            getButtonById = function(_, id) return by_id[id] end,
+                        }
+                    end
+                    o.getSize = o.getSize or function()
+                        return { w = o.width or 100, h = o.height or 40 }
+                    end
+                    return o
+                end,
+            }
+        end
+
+        local deps = {
+            Blitbuffer = { COLOR_BLACK = 0, COLOR_WHITE = 1, COLOR_DARK_GRAY = 2, COLOR_LIGHT_GRAY = 3 },
+            Device = { screen = { getWidth = function() return 1072 end, getHeight = function() return 1448 end } },
+            Geom = mkWidget("Geom"),
+            GestureRange = mkWidget("GestureRange"),
+            FocusManager = mkWidget("FocusManager"),
+            InputContainer = mkWidget("InputContainer"),
+            Button = mkWidget("Button"),
+            ButtonDialog = mkWidget("ButtonDialog"),
+            IconWidget = mkWidget("IconWidget"),
+            TextWidget = mkWidget("TextWidget"),
+            TextBoxWidget = mkWidget("TextBoxWidget"),
+            VerticalGroup = mkWidget("VerticalGroup"),
+            HorizontalGroup = mkWidget("HorizontalGroup"),
+            VerticalSpan = mkWidget("VerticalSpan"),
+            HorizontalSpan = mkWidget("HorizontalSpan"),
+            LineWidget = mkWidget("LineWidget"),
+            LeftContainer = mkWidget("LeftContainer"),
+            RightContainer = mkWidget("RightContainer"),
+            CenterContainer = mkWidget("CenterContainer"),
+            BottomContainer = mkWidget("BottomContainer"),
+            OverlapGroup = mkWidget("OverlapGroup"),
+            FrameContainer = mkWidget("FrameContainer"),
+            UIManager = { show = function() end, close = function() end, setDirty = function() end },
+            sc = function(v) return v end,
+            getFace = function() return {} end,
+        }
+
+        local FontCard = UI._buildFontCardClass(deps)
+        local HomeView = UI._buildHomeViewClass(deps, FontCard)
+        local stub_plugin = {
+            catalog = {
+                loadCatalog = function() return { fonts = {} }, nil, nil end,
+                loadInstalled = function() return {} end,
+                getFontStatus = function() return "not_installed", nil end,
+                getVariantKeys = function() return {} end,
+                resolveFontTarget = function() return { download_size = 1024 } end,
+            },
+            getInstallMode = function() return "koreader" end,
+            getTargetDir = function() return "/tmp" end,
+            platform_info = { label = "Kindle" },
+            openBeginnerGuide = function() end,
+        }
+        local view = HomeView:new{ plugin = stub_plugin }
+        view:init()
+        local found_menu_btn = false
+        for _, b in ipairs(created_buttons) do
+            if b.icon == "appbar.menu" then
+                found_menu_btn = true
+                assert.equals(0, b.bordersize)
+            end
+        end
+        assert.is_true(found_menu_btn)
+
+        view:openOverflowMenu()
+        assert.is_not_nil(last_dialog)
+        assert.equals(3, #last_dialog.buttons)
+        assert.equals("guide", last_dialog.buttons[1][1].id)
+        assert.equals("settings", last_dialog.buttons[2][1].id)
+        assert.equals("exit", last_dialog.buttons[3][1].id)
+        table.sort(created_icons)
+        assert.equals("appbar.settings,close,info", table.concat(created_icons, ","))
+    end)
 end)

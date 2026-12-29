@@ -184,13 +184,33 @@ local function buildToastClass()
             freeWidget(old_label)
         end
 
+        local border_color = Blitbuffer.COLOR_BLACK
+        if Blitbuffer and type(Blitbuffer.colorFromString) == "function" then
+            local color_on = false
+            if Device and Device.screen and type(Device.screen.isColorEnabled) == "function" then
+                color_on = Device.screen:isColorEnabled() == true
+            elseif Device and type(Device.hasColorScreen) == "function" then
+                color_on = Device:hasColorScreen() == true
+            end
+            if color_on then
+                local gs = _G.G_reader_settings
+                local mode = (gs and type(gs.readSetting) == "function")
+                    and gs:readSetting("tcfontman_color_ui") or "auto"
+                if mode ~= "bw" then
+                    local ok_c, c = pcall(Blitbuffer.colorFromString, "#A85224")
+                    if ok_c and c then
+                        border_color = c
+                    end
+                end
+            end
+        end
         local card = FrameContainer:new{
             padding = sc(20),
             padding_left = sc(24),
             padding_right = sc(24),
             radius = sc(4),
             bordersize = sc(2),
-            color = Blitbuffer.COLOR_BLACK,
+            color = border_color,
             background = Blitbuffer.COLOR_WHITE,
             label,
         }

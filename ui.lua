@@ -9,6 +9,252 @@ pure LuaJIT unit tests can exercise all logic and helpers standalone.
 local UI = {}
 
 UI.SETTING_WELCOME_SEEN = "tcfontman_welcome_seen"
+UI.SETTING_COLOR_UI = "tcfontman_color_ui"
+
+local CATEGORY_COLOR_HEX = {
+    bopomofo = "#C0392B",
+    ming = "#1A5FA8",
+    kai = "#9A5B1F",
+    hei = "#2C5266",
+    round = "#16806E",
+    hand = "#6E4C9E",
+    _default = "#4A6572",
+}
+
+local function resolveColor(bb, hex, fallback)
+    if bb and type(bb.colorFromString) == "function" then
+        local ok, c = pcall(bb.colorFromString, hex)
+        -- Do NOT compare FFI ColorRGB32 cdata with nil (`c ~= nil`),
+        -- because Blitbuffer's ColorRGB32.__eq crashes when rhs is nil.
+        if ok and c then
+            return c
+        end
+    end
+    return fallback
+end
+
+function UI.isColorUIEnabled(deps)
+    if not deps or not deps.Blitbuffer or type(deps.Blitbuffer.colorFromString) ~= "function" then
+        return false
+    end
+    local gs = _G.G_reader_settings
+    if gs and type(gs.readSetting) == "function" and gs:readSetting(UI.SETTING_COLOR_UI) == "bw" then
+        return false
+    end
+    local dev = deps.Device
+    if not dev then
+        return false
+    end
+    if dev.screen and type(dev.screen.isColorEnabled) == "function" then
+        return dev.screen:isColorEnabled() == true
+    end
+    if type(dev.hasColorScreen) == "function" then
+        return dev:hasColorScreen() == true
+    end
+    return false
+end
+
+function UI.getTheme(deps)
+    local bb = deps and deps.Blitbuffer or {}
+    if not UI.isColorUIEnabled(deps) then
+        return {
+            is_color = false,
+            text = bb.COLOR_BLACK,
+            bg = bb.COLOR_WHITE,
+            border = bb.COLOR_DARK_GRAY,
+            border_strong = bb.COLOR_BLACK,
+            divider = bb.COLOR_DARK_GRAY,
+            primary = bb.COLOR_BLACK,
+            primary_bg = nil,
+            accent = bb.COLOR_BLACK,
+            accent_bg = nil,
+            success = bb.COLOR_BLACK,
+            success_bg = nil,
+            notice_bg = bb.COLOR_LIGHT_GRAY,
+            chip_bg = nil,
+            brand = nil,
+            gold_bg = nil,
+        }
+    end
+    return {
+        is_color = true,
+        text = bb.COLOR_BLACK,
+        bg = bb.COLOR_WHITE,
+        brand = resolveColor(bb, "#A85224", bb.COLOR_BLACK),
+        border = resolveColor(bb, "#7A8B99", bb.COLOR_DARK_GRAY),
+        border_strong = resolveColor(bb, "#A85224", bb.COLOR_BLACK),
+        divider = resolveColor(bb, "#8FA3B3", bb.COLOR_DARK_GRAY),
+        primary = resolveColor(bb, "#A85224", bb.COLOR_BLACK),
+        primary_bg = resolveColor(bb, "#F6DEC9", bb.COLOR_WHITE),
+        accent = resolveColor(bb, "#C0392B", bb.COLOR_BLACK),
+        accent_bg = resolveColor(bb, "#FAD6C4", bb.COLOR_WHITE),
+        success = resolveColor(bb, "#1B7A5E", bb.COLOR_BLACK),
+        success_bg = resolveColor(bb, "#C8EAD6", bb.COLOR_WHITE),
+        notice_bg = resolveColor(bb, "#FBF0E6", bb.COLOR_LIGHT_GRAY),
+        chip_bg = resolveColor(bb, "#F7F1EB", bb.COLOR_WHITE),
+        gold_bg = resolveColor(bb, "#F9ECC2", bb.COLOR_LIGHT_GRAY),
+    }
+end
+
+-- 使用 FrameContainer 繪製真彩 RGB32 色條（LineWidget 內部走 paintRect 會被轉成灰階）
+local function createColorBar(deps, width, height, color, radius)
+    return deps.FrameContainer:new{
+        width = width,
+        height = height,
+        bordersize = 0,
+        padding = 0,
+        margin = 0,
+        radius = radius or 0,
+        background = color,
+        deps.CenterContainer:new{
+            dimen = deps.Geom:new{ w = width, h = height },
+            deps.HorizontalSpan:new{ width = width },
+        },
+    }
+end
+
+local function createStatusBadge(deps, text, tone)
+    local sc = deps.sc
+    local bb = deps.Blitbuffer
+    local theme = UI.getTheme(deps)
+    local bg = bb.COLOR_WHITE
+    local border_size = sc(1)
+    if theme.is_color then
+        border_size = 0
+        if tone == "success" then
+            bg = theme.success_bg
+        elseif tone == "accent" then
+            bg = theme.accent_bg
+        elseif tone == "gold" then
+            bg = theme.gold_bg
+        else
+            bg = theme.primary_bg
+        end
+    end
+    return deps.FrameContainer:new{
+        padding_left = sc(6),
+        padding_right = sc(6),
+        padding_top = sc(1),
+        padding_bottom = sc(1),
+        bordersize = border_size,
+        color = bb.COLOR_BLACK,
+        background = bg,
+        radius = sc(10),
+        deps.TextWidget:new{
+            text = tostring(text or ""),
+            face = deps.getFace(15, true),
+            bold = true,
+            fgcolor = bb.COLOR_BLACK,
+        },
+    }
+end
+
+local function createHeaderRule(deps, content_w)
+    local sc = deps.sc
+    local theme = UI.getTheme(deps)
+    if theme.is_color and theme.brand then
+        return createColorBar(deps, content_w, sc(3), theme.brand, sc(1))
+    end
+    return deps.LineWidget:new{
+        dimen = deps.Geom:new{ w = content_w, h = sc(1) },
+        background = theme.divider,
+    }
+end
+
+local function createCapsuleTabBar(deps, opts)
+    local sc = deps.sc
+    local bb = deps.Blitbuffer
+    local theme = UI.getTheme(deps)
+    local items = opts.items or {}
+    local content_w = opts.content_w
+    local outer_border = sc(1)
+    local inset = sc(3)
+    local gap = opts.gap or sc(4)
+    local avail_w = math.max(sc(80), content_w - (outer_border * 2) - (inset * 2))
+    local item_w = math.floor((avail_w - (gap * (#items - 1))) / #items)
+    local inner_h = math.max(sc(32), (opts.height or sc(42)) - (outer_border * 2) - (inset * 2))
+    local row = { align = "center" }
+    for i, spec in ipairs(items) do
+        local w = (i == #items)
+            and (avail_w - (item_w * (#items - 1)) - (gap * (#items - 1)))
+            or item_w
+        local target_key = spec.key
+        local is_active = (opts.active_key == target_key)
+        local raw_label = tostring(spec.label or "")
+        local display_label = raw_label
+        if is_active and not raw_label:find("✓", 1, true) then
+            display_label = "✓ " .. raw_label
+        end
+        local chosen_size = UI._fitButtonFontSize(
+            deps, display_label, w, opts.font_size or 19, opts.min_font_size or 14, is_active, sc(4)
+        )
+        local seg_bg = is_active and (theme.is_color and theme.primary_bg or bb.COLOR_LIGHT_GRAY) or bb.COLOR_WHITE
+        local seg_border_size = (is_active and not theme.is_color) and sc(1) or 0
+        local btn = deps.Button:new{
+            text = display_label,
+            text_font_size = chosen_size,
+            text_font_bold = is_active,
+            width = w,
+            height = inner_h,
+            bordersize = seg_border_size,
+            border_color = is_active and bb.COLOR_BLACK or bb.COLOR_WHITE,
+            background = seg_bg,
+            radius = sc(9),
+            padding = 0,
+            padding_h = sc(4),
+            padding_v = 0,
+            preselect = false,
+            allow_flash = false,
+            show_parent = opts.show_parent,
+            callback = function()
+                if type(opts.on_select) == "function" then
+                    opts.on_select(target_key)
+                end
+            end,
+        }
+        if is_active and not theme.is_color and btn and btn.frame then
+            btn.frame.color = bb.COLOR_BLACK
+        end
+        table.insert(row, btn)
+        if i < #items then
+            table.insert(row, deps.HorizontalSpan:new{ width = gap })
+        end
+    end
+    return deps.FrameContainer:new{
+        width = content_w,
+        radius = sc(12),
+        bordersize = outer_border,
+        color = theme.border_strong or bb.COLOR_DARK_GRAY,
+        background = bb.COLOR_WHITE,
+        padding = inset,
+        margin = 0,
+        deps.HorizontalGroup:new(row),
+    }
+end
+
+function UI.getCategoryColor(deps, font)
+    local theme = UI.getTheme(deps)
+    if not theme.is_color then
+        return nil
+    end
+    local cat = type(font) == "table" and tostring(font.category or "") or ""
+    local fid = type(font) == "table" and tostring(font.id or "") or ""
+    local key = "_default"
+    if cat:find("注音", 1, true) or fid:find("bpmf", 1, true) or fid:find("bopomofo", 1, true) then
+        key = "bopomofo"
+    elseif cat:find("明", 1, true) or cat:find("宋", 1, true) then
+        key = "ming"
+    elseif cat:find("楷", 1, true) then
+        key = "kai"
+    elseif cat:find("黑", 1, true) then
+        key = "hei"
+    elseif cat:find("圓", 1, true) then
+        key = "round"
+    elseif cat:find("手寫", 1, true) then
+        key = "hand"
+    end
+    return resolveColor(deps.Blitbuffer, CATEGORY_COLOR_HEX[key] or CATEGORY_COLOR_HEX._default, theme.primary)
+end
 
 local FONT_SUMMARIES = {
     bailukai_medium = "簡體書自動轉繁體！粗楷紮實好讀。",
@@ -557,6 +803,7 @@ local function loadUiDeps()
     local GestureRange = require("ui/gesturerange")
     local HorizontalGroup = require("ui/widget/horizontalgroup")
     local HorizontalSpan = require("ui/widget/horizontalspan")
+    local ok_icon, IconWidget = pcall(require, "ui/widget/iconwidget")
     local InputContainer = require("ui/widget/container/inputcontainer")
     local LeftContainer = require("ui/widget/container/leftcontainer")
     local LineWidget = require("ui/widget/linewidget")
@@ -596,6 +843,7 @@ local function loadUiDeps()
         GestureRange = GestureRange,
         HorizontalGroup = HorizontalGroup,
         HorizontalSpan = HorizontalSpan,
+        IconWidget = ok_icon and IconWidget or nil,
         InputContainer = InputContainer,
         LeftContainer = LeftContainer,
         LineWidget = LineWidget,
@@ -637,6 +885,7 @@ end
 local function createButton(deps, opts)
     opts = opts or {}
     local sc = deps.sc
+    local theme = UI.getTheme(deps)
     local is_primary = opts.primary == true
     local bold = (opts.bold ~= false)
     local pad_h = opts.padding_h or sc(10)
@@ -645,24 +894,146 @@ local function createButton(deps, opts)
     local min_size = opts.min_font_size or 11
     local chosen_size = fitButtonFontSize(deps, opts.text or "", opts.width, initial_size, min_size, bold, pad_h)
 
-    return deps.Button:new{
+    local btn_preselect = is_primary
+    local btn_bg = nil
+    local btn_border = opts.border_color or deps.Blitbuffer.COLOR_BLACK
+    local btn_bsize = opts.bordersize or sc(1)
+
+    if theme.is_color then
+        btn_preselect = false
+        local tone = opts.tone
+        if tone == "accent" then
+            btn_bg = theme.accent_bg
+            btn_border = theme.accent
+            btn_bsize = opts.bordersize or sc(2)
+        elseif tone == "success" then
+            btn_bg = theme.success_bg
+            btn_border = theme.success
+            btn_bsize = opts.bordersize or (is_primary and sc(2) or sc(1))
+        elseif is_primary or tone == "primary" then
+            btn_bg = theme.primary_bg
+            btn_border = theme.primary
+            btn_bsize = opts.bordersize or sc(2)
+        elseif tone == "chip" then
+            btn_bg = theme.chip_bg
+            btn_border = opts.border_color or theme.border
+            btn_bsize = opts.bordersize or sc(1)
+        else
+            btn_bg = opts.background
+            btn_border = opts.border_color or theme.border
+            btn_bsize = opts.bordersize or sc(1)
+        end
+    end
+
+    local btn = deps.Button:new{
         text = opts.text or "",
         text_font_size = chosen_size,
         text_font_bold = bold,
-        bordersize = opts.bordersize or sc(1),
-        border_color = opts.border_color or deps.Blitbuffer.COLOR_BLACK,
-        radius = opts.radius or sc(6),
+        bordersize = btn_bsize,
+        border_color = btn_border,
+        background = btn_bg,
+        radius = opts.radius or sc(8),
         padding = opts.padding or (opts.width and 0 or nil),
         padding_h = opts.width and 0 or pad_h,
         padding_v = pad_v,
         width = opts.width,
         height = opts.height,
-        preselect = is_primary,
+        preselect = btn_preselect,
         allow_flash = false,
         enabled = (opts.enabled ~= false),
         show_parent = opts.show_parent,
         callback = opts.callback,
     }
+    -- KOReader Button:init() overrides frame.color with background when background is set
+    if theme.is_color and btn and btn.frame and btn_border then
+        btn.frame.color = btn_border
+    end
+    return btn
+end
+
+local function showAnchoredMenu(deps, opts)
+    opts = opts or {}
+    local sc = deps.sc
+    local sw = deps.Device.screen:getWidth()
+    local sh = deps.Device.screen:getHeight()
+    local menu_w = opts.width or math.floor(math.min(sw, sh) * 0.54)
+    local menu_fs = opts.font_size or 20
+    local rows = {}
+    local icon_names = {}
+    local menu
+
+    for idx, entry in ipairs(opts.items or {}) do
+        local item = entry
+        local btn_id = item.id or ("menu_item_" .. tostring(idx))
+        table.insert(rows, {
+            {
+                id = btn_id,
+                align = "left",
+                text = item.text or "",
+                text_font_size = menu_fs,
+                callback = function()
+                    deps.UIManager:close(menu)
+                    if type(item.callback) == "function" then
+                        item.callback()
+                    end
+                end,
+            },
+        })
+        if item.icon then
+            icon_names[btn_id] = item.icon
+        end
+    end
+
+    menu = deps.ButtonDialog:new{
+        width = menu_w,
+        anchor = function()
+            return deps.Geom:new{
+                x = sw - sc(58),
+                y = sc(4),
+                w = sc(48),
+                h = sc(48),
+            }, true
+        end,
+        buttons = rows,
+    }
+
+    if deps.IconWidget and menu.buttontable and type(menu.buttontable.getButtonById) == "function" then
+        local icon_w = sc(22)
+        local gap_w = sc(12)
+        for btn_id, icon_name in pairs(icon_names) do
+            local button = menu.buttontable:getButtonById(btn_id)
+            if button and button.label_container and button.label_widget then
+                local icon = deps.IconWidget:new{
+                    icon = icon_name,
+                    width = icon_w,
+                    height = icon_w,
+                    alpha = true,
+                }
+                local avail = (button.label_container.dimen and button.label_container.dimen.w)
+                    and math.max(1, button.label_container.dimen.w - icon_w - gap_w)
+                    or math.max(1, menu_w - sc(40) - icon_w - gap_w)
+                local resized = deps.TextWidget:new{
+                    text = button.text or "",
+                    face = deps.getFace(button.text_font_size or menu_fs, false),
+                    fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                    max_width = avail,
+                }
+                if type(button.label_widget.free) == "function" then
+                    pcall(button.label_widget.free, button.label_widget, true)
+                end
+                button.label_widget = resized
+                button.label_container[1] = deps.HorizontalGroup:new{
+                    align = "center",
+                    icon,
+                    deps.HorizontalSpan:new{ width = gap_w },
+                    resized,
+                }
+            end
+        end
+    end
+
+    deps.UIManager:show(menu)
+    return menu
 end
 
 local function formatCardStatusLine(font, status, record, catalog)
@@ -697,12 +1068,17 @@ local function buildFontCardClass(deps)
 
     function FontCard:init()
         local sc = deps.sc
+        local theme = UI.getTheme(deps)
         local pad_h = sc(12)
         local pad_v = sc(8)
         local inner_w = self.width - (pad_h * 2) - sc(2)
         local gap = sc(10)
         local btn_w = math.max(sc(96), math.floor(inner_w * 0.24))
-        local left_w = math.max(sc(160), inner_w - btn_w - gap)
+        local accent_color = UI.getCategoryColor(deps, self.font)
+        local use_ribbon = theme.is_color and (accent_color and true or false)
+        local ribbon_w = use_ribbon and sc(6) or 0
+        local ribbon_gap = use_ribbon and sc(8) or 0
+        local left_w = math.max(sc(160), inner_w - btn_w - gap - ribbon_w - ribbon_gap)
 
         local has_variants = #(self.catalog:getVariantKeys(self.font)) > 0
         local badge = UI.getFontBadge(self.font)
@@ -731,6 +1107,9 @@ local function buildFontCardClass(deps)
             fgcolor = deps.Blitbuffer.COLOR_BLACK,
             max_width = left_w,
         }
+        if theme.is_color and UI.isStarterFont(self.font) then
+            tag_widget = createStatusBadge(deps, tag_text, "gold")
+        end
         local summary_widget = deps.TextBoxWidget:new{
             text = UI.getFontSummary(self.font),
             face = deps.getFace(18, false),
@@ -738,13 +1117,21 @@ local function buildFontCardClass(deps)
             width = left_w,
             alignment = "left",
         }
+        local status_text = formatCardStatusLine(self.font, self.status, self.record, self.catalog)
         local status_widget = deps.TextWidget:new{
-            text = formatCardStatusLine(self.font, self.status, self.record, self.catalog),
+            text = status_text,
             face = deps.getFace(17, self.status == "update_available" or self.status == "missing_file"),
             bold = (self.status == "update_available" or self.status == "missing_file"),
             fgcolor = deps.Blitbuffer.COLOR_BLACK,
             max_width = left_w,
         }
+        if theme.is_color then
+            if self.status == "installed" or self.status == "external" then
+                status_widget = createStatusBadge(deps, status_text, "success")
+            elseif self.status == "update_available" or self.status == "missing_file" then
+                status_widget = createStatusBadge(deps, status_text, "accent")
+            end
+        end
 
         local left_col = deps.VerticalGroup:new{
             align = "left",
@@ -758,13 +1145,21 @@ local function buildFontCardClass(deps)
         }
 
         local act = UI.getCardAction(self.status)
+        local btn_tone = nil
+        if self.status == "update_available" or self.status == "missing_file" then
+            btn_tone = "accent"
+        elseif self.status == "installed" or self.status == "external" then
+            btn_tone = "success"
+        end
         local action_btn = createButton(deps, {
             text = act.label,
             width = btn_w,
-            height = sc(48),
-            text_font_size = 20,
-            min_font_size = 17,
+            height = sc(42),
+            text_font_size = 18,
+            min_font_size = 15,
+            radius = sc(8),
             primary = act.primary,
+            tone = btn_tone,
             show_parent = self.show_parent or self,
             callback = function()
                 if act.action == "install" and type(self.on_quick_install) == "function" then
@@ -776,18 +1171,23 @@ local function buildFontCardClass(deps)
         })
         self.action_btn = action_btn
 
-        local row = deps.HorizontalGroup:new{
-            align = "center",
-            deps.LeftContainer:new{
-                dimen = deps.Geom:new{ w = left_w, h = left_col:getSize().h },
-                left_col,
-            },
-            deps.HorizontalSpan:new{ width = gap },
-            deps.RightContainer:new{
-                dimen = deps.Geom:new{ w = btn_w, h = action_btn:getSize().h },
-                action_btn,
-            },
-        }
+        local row_items = { align = "center" }
+        if use_ribbon then
+            local lsz = left_col and left_col.getSize and left_col:getSize()
+            local ribbon_h = math.max((lsz and tonumber(lsz.h)) or sc(48), sc(48))
+            table.insert(row_items, createColorBar(deps, ribbon_w, ribbon_h, accent_color, sc(2)))
+            table.insert(row_items, deps.HorizontalSpan:new{ width = ribbon_gap })
+        end
+        table.insert(row_items, deps.LeftContainer:new{
+            dimen = deps.Geom:new{ w = left_w, h = left_col:getSize().h },
+            left_col,
+        })
+        table.insert(row_items, deps.HorizontalSpan:new{ width = gap })
+        table.insert(row_items, deps.RightContainer:new{
+            dimen = deps.Geom:new{ w = btn_w, h = action_btn:getSize().h },
+            action_btn,
+        })
+        local row = deps.HorizontalGroup:new(row_items)
 
         local card = deps.FrameContainer:new{
             width = self.width,
@@ -796,9 +1196,9 @@ local function buildFontCardClass(deps)
             padding_top = pad_v,
             padding_bottom = pad_v,
             bordersize = sc(1),
-            color = deps.Blitbuffer.COLOR_DARK_GRAY,
+            color = theme.border,
             background = deps.Blitbuffer.COLOR_WHITE,
-            radius = sc(6),
+            radius = sc(10),
             row,
         }
         self.card = card
@@ -860,6 +1260,38 @@ local function buildHomeViewClass(deps, FontCard)
         self:buildLayout()
     end
 
+    function HomeView:openOverflowMenu()
+        local items = {
+            {
+                id = "guide",
+                icon = "info",
+                text = "使用說明",
+                callback = function()
+                    self.plugin:openBeginnerGuide()
+                end,
+            },
+            {
+                id = "settings",
+                icon = "appbar.settings",
+                text = "設定與進階工具",
+                callback = function()
+                    UI.showSettingsHub(self.plugin, function()
+                        self:refresh()
+                    end)
+                end,
+            },
+            {
+                id = "exit",
+                icon = "close",
+                text = "關閉繁中字型管理",
+                callback = function()
+                    self:onClose()
+                end,
+            },
+        }
+        return showAnchoredMenu(deps, { items = items })
+    end
+
     function HomeView:buildLayout()
         local sc = deps.sc
         local sw = deps.Device.screen:getWidth()
@@ -877,53 +1309,42 @@ local function buildHomeViewClass(deps, FontCard)
             all_fonts, self.tab, installed_state, self.plugin.catalog, target_dir, self.filter
         )
 
-        -- 1. Top header bar
-        local hdr_btn_gap = sc(6)
-        local hdr_btn_w = sc(72)
-        local hdr_btns = deps.HorizontalGroup:new{
-            align = "center",
-            createButton(deps, {
-                text = "說明",
-                width = hdr_btn_w,
-                height = sc(40),
-                text_font_size = 19,
-                min_font_size = 16,
-                padding_h = sc(4),
+        -- 1. Top header bar (single overflow menu button matching kaijuan & pocketdictionary)
+        local hdr_btns_w = sc(48)
+        local hdr_btn_h = sc(44)
+        local hdr_btns
+        if deps.IconWidget then
+            hdr_btns = deps.Button:new{
+                icon = "appbar.menu",
+                icon_width = sc(28),
+                icon_height = sc(28),
+                width = hdr_btns_w,
+                height = hdr_btn_h,
+                bordersize = 0,
+                padding = 0,
+                allow_flash = false,
                 show_parent = self,
                 callback = function()
-                    self.plugin:openBeginnerGuide()
+                    self:openOverflowMenu()
                 end,
-            }),
-            deps.HorizontalSpan:new{ width = hdr_btn_gap },
-            createButton(deps, {
-                text = "設定",
-                width = hdr_btn_w,
-                height = sc(40),
-                text_font_size = 19,
-                min_font_size = 16,
-                padding_h = sc(4),
+            }
+        else
+            hdr_btns = deps.Button:new{
+                icon = "appbar.menu",
+                text = "☰",
+                text_font_size = 20,
+                text_font_bold = true,
+                width = hdr_btns_w,
+                height = hdr_btn_h,
+                bordersize = 0,
+                padding = 0,
+                allow_flash = false,
                 show_parent = self,
                 callback = function()
-                    UI.showSettingsHub(self.plugin, function()
-                        self:refresh()
-                    end)
+                    self:openOverflowMenu()
                 end,
-            }),
-            deps.HorizontalSpan:new{ width = hdr_btn_gap },
-            createButton(deps, {
-                text = "關閉",
-                width = hdr_btn_w,
-                height = sc(40),
-                text_font_size = 19,
-                min_font_size = 16,
-                padding_h = sc(4),
-                show_parent = self,
-                callback = function()
-                    self:onClose()
-                end,
-            }),
-        }
-        local hdr_btns_w = hdr_btns:getSize().w
+            }
+        end
         local title_max_w = math.max(sc(120), content_w - hdr_btns_w - sc(10))
         local mode = self.plugin:getInstallMode()
         local title_col = deps.VerticalGroup:new{
@@ -960,51 +1381,29 @@ local function buildHomeViewClass(deps, FontCard)
             deps.VerticalSpan:new{ width = sc(6) },
             header_row,
             deps.VerticalSpan:new{ width = sc(6) },
-            deps.LineWidget:new{
-                dimen = deps.Geom:new{ w = content_w, h = sc(1) },
-                background = deps.Blitbuffer.COLOR_DARK_GRAY,
-            },
+            createHeaderRule(deps, content_w),
         }
 
-        -- 2. Segmented tab bar
-        local tab_gap = sc(10)
-        local tab_w = math.floor((content_w - tab_gap) / 2)
-        local tab_bar = deps.HorizontalGroup:new{
-            align = "center",
-            createButton(deps, {
-                text = string.format("全部字型 (%d)", #all_fonts),
-                width = tab_w,
-                height = sc(42),
-                text_font_size = 20,
-                min_font_size = 17,
-                primary = (self.tab == "all"),
-                show_parent = self,
-                callback = function()
-                    if self.tab ~= "all" then
-                        self.tab = "all"
-                        self.page = 1
-                        self:refresh()
-                    end
-                end,
-            }),
-            deps.HorizontalSpan:new{ width = tab_gap },
-            createButton(deps, {
-                text = string.format("已安裝 (%d)", installed_count),
-                width = content_w - tab_w - tab_gap,
-                height = sc(42),
-                text_font_size = 20,
-                min_font_size = 17,
-                primary = (self.tab == "installed"),
-                show_parent = self,
-                callback = function()
-                    if self.tab ~= "installed" then
-                        self.tab = "installed"
-                        self.page = 1
-                        self:refresh()
-                    end
-                end,
-            }),
-        }
+        -- 2. Unified capsule segmented tab bar
+        local tab_bar = createCapsuleTabBar(deps, {
+            items = {
+                { key = "all", label = string.format("全部字型 (%d)", #all_fonts) },
+                { key = "installed", label = string.format("已安裝 (%d)", installed_count) },
+            },
+            active_key = self.tab,
+            content_w = content_w,
+            height = sc(42),
+            font_size = 19,
+            min_font_size = 14,
+            show_parent = self,
+            on_select = function(chosen)
+                if self.tab ~= chosen then
+                    self.tab = chosen
+                    self.page = 1
+                    self:refresh()
+                end
+            end,
+        })
 
         -- 2b. Compact scenario filter row (short labels so 4 buttons stay large and crisp)
         local filter_bar = nil
@@ -1025,11 +1424,14 @@ local function buildHomeViewClass(deps, FontCard)
                 table.insert(f_items, createButton(deps, {
                     text = spec.label,
                     width = w,
-                    height = sc(38),
-                    text_font_size = 19,
-                    min_font_size = 16,
+                    height = sc(36),
+                    text_font_size = 17,
+                    min_font_size = 14,
+                    bold = (self.filter == chosen),
+                    radius = sc(14),
                     padding_h = sc(4),
                     primary = (self.filter == chosen),
+                    tone = (self.filter ~= chosen) and "chip" or nil,
                     show_parent = self,
                     callback = function()
                         if self.filter ~= chosen then
@@ -1085,9 +1487,9 @@ local function buildHomeViewClass(deps, FontCard)
                 padding_top = sc(6),
                 padding_bottom = sc(6),
                 bordersize = sc(1),
-                color = deps.Blitbuffer.COLOR_DARK_GRAY,
-                background = deps.Blitbuffer.COLOR_LIGHT_GRAY,
-                radius = sc(4),
+                color = UI.getTheme(deps).is_color and UI.getTheme(deps).primary or UI.getTheme(deps).border,
+                background = UI.getTheme(deps).notice_bg,
+                radius = sc(8),
                 deps.HorizontalGroup:new{
                     align = "center",
                     tip_text,
@@ -1124,7 +1526,7 @@ local function buildHomeViewClass(deps, FontCard)
                 width = content_w,
                 padding = sc(20),
                 bordersize = sc(1),
-                color = deps.Blitbuffer.COLOR_DARK_GRAY,
+                color = UI.getTheme(deps).border,
                 background = deps.Blitbuffer.COLOR_WHITE,
                 radius = sc(6),
                 deps.TextBoxWidget:new{
@@ -1141,7 +1543,7 @@ local function buildHomeViewClass(deps, FontCard)
                 width = content_w,
                 padding = sc(24),
                 bordersize = sc(1),
-                color = deps.Blitbuffer.COLOR_DARK_GRAY,
+                color = UI.getTheme(deps).border,
                 background = deps.Blitbuffer.COLOR_WHITE,
                 radius = sc(6),
                 deps.VerticalGroup:new{
@@ -1238,7 +1640,7 @@ local function buildHomeViewClass(deps, FontCard)
             align = "center",
             deps.LineWidget:new{
                 dimen = deps.Geom:new{ w = content_w, h = sc(1) },
-                background = deps.Blitbuffer.COLOR_DARK_GRAY,
+                background = UI.getTheme(deps).divider,
             },
             deps.VerticalSpan:new{ width = sc(6) },
             deps.HorizontalGroup:new{
@@ -1395,15 +1797,15 @@ local function buildFontDetailViewClass(deps)
             or {}
 
         -- 1. Header bar
-        local back_w = sc(104)
-        local close_w = sc(80)
+        local back_w = sc(96)
+        local close_w = sc(72)
         local title_w = math.max(sc(100), content_w - back_w - close_w - sc(16))
         local header_row = deps.HorizontalGroup:new{
             align = "center",
             createButton(deps, {
                 text = "← 返回",
                 width = back_w,
-                height = sc(44),
+                height = sc(40),
                 text_font_size = 18,
                 min_font_size = 15,
                 padding_h = sc(4),
@@ -1414,7 +1816,7 @@ local function buildFontDetailViewClass(deps)
             }),
             deps.HorizontalSpan:new{ width = sc(8) },
             deps.CenterContainer:new{
-                dimen = deps.Geom:new{ w = title_w, h = sc(44) },
+                dimen = deps.Geom:new{ w = title_w, h = sc(40) },
                 deps.TextWidget:new{
                     text = self.font.name or "",
                     face = deps.getFace(24, true),
@@ -1427,13 +1829,16 @@ local function buildFontDetailViewClass(deps)
             createButton(deps, {
                 text = "關閉",
                 width = close_w,
-                height = sc(44),
+                height = sc(40),
                 text_font_size = 18,
                 min_font_size = 15,
                 padding_h = sc(4),
                 show_parent = self,
                 callback = function()
                     self:onClose()
+                    if self.home_view and type(self.home_view.onClose) == "function" then
+                        self.home_view:onClose()
+                    end
                 end,
             }),
         }
@@ -1564,9 +1969,9 @@ local function buildFontDetailViewClass(deps)
             width = content_w,
             padding = sc(14),
             bordersize = sc(2),
-            color = deps.Blitbuffer.COLOR_BLACK,
+            color = UI.getCategoryColor(deps, self.font) or UI.getTheme(deps).border_strong,
             background = deps.Blitbuffer.COLOR_WHITE,
-            radius = sc(6),
+            radius = sc(10),
             deps.VerticalGroup:new(preview_children),
         }
 
@@ -1645,6 +2050,7 @@ local function buildFontDetailViewClass(deps)
                 end
                 local label = string.format("%s %s（%s）", prefix, UI.formatVariantLabel(vkey, spec.variant_label), UI.formatBytes(spec.download_size))
                 local chosen_key = vkey
+                local v_tone = (prefix == "更新" or prefix == "重裝") and "accent" or nil
                 table.insert(action_rows, createButton(deps, {
                     text = label,
                     width = content_w,
@@ -1652,6 +2058,7 @@ local function buildFontDetailViewClass(deps)
                     text_font_size = 19,
                     min_font_size = 16,
                     primary = (vkey == "TW" or i == 1),
+                    tone = v_tone,
                     show_parent = self,
                     callback = function()
                         self.plugin:startInstallFlow(
@@ -1673,6 +2080,7 @@ local function buildFontDetailViewClass(deps)
                     text_font_size = 19,
                     min_font_size = 16,
                     primary = true,
+                    tone = "success",
                     show_parent = self,
                     callback = function()
                         self.plugin:adoptExistingFont(self.font, adopt_spec, mode, target_dir, on_changed)
@@ -1687,6 +2095,7 @@ local function buildFontDetailViewClass(deps)
                 text_font_size = 19,
                 min_font_size = 16,
                 primary = true,
+                tone = "success",
                 show_parent = self,
                 callback = function()
                     self.plugin:adoptExistingFont(self.font, default_spec, mode, target_dir, on_changed)
@@ -1716,6 +2125,8 @@ local function buildFontDetailViewClass(deps)
             else
                 action_label = "立即下載並安裝（" .. UI.formatBytes(default_spec.download_size) .. "）"
             end
+            local s_tone = (status == "update_available" or status == "missing_file") and "accent"
+                or (status == "installed" and "success" or nil)
             table.insert(action_rows, createButton(deps, {
                 text = action_label,
                 width = content_w,
@@ -1723,6 +2134,7 @@ local function buildFontDetailViewClass(deps)
                 text_font_size = 20,
                 min_font_size = 17,
                 primary = (status ~= "installed"),
+                tone = s_tone,
                 show_parent = self,
                 callback = function()
                     self.plugin:startInstallFlow(self.font, nil, on_changed)
@@ -1754,6 +2166,7 @@ local function buildFontDetailViewClass(deps)
                     height = sc(46),
                     text_font_size = 19,
                     min_font_size = 16,
+                    tone = "accent",
                     show_parent = self,
                     callback = function()
                         self.plugin:confirmRemoveFont(self.font, record, on_changed)
@@ -1778,10 +2191,7 @@ local function buildFontDetailViewClass(deps)
             deps.VerticalSpan:new{ width = sc(12) },
             header_row,
             deps.VerticalSpan:new{ width = sc(10) },
-            deps.LineWidget:new{
-                dimen = deps.Geom:new{ w = content_w, h = sc(1) },
-                background = deps.Blitbuffer.COLOR_DARK_GRAY,
-            },
+            createHeaderRule(deps, content_w),
             deps.VerticalSpan:new{ width = sc(12) },
             meta_block,
             deps.VerticalSpan:new{ width = sc(12) },
@@ -2156,7 +2566,7 @@ local function buildBeginnerGuideViewClass(deps)
             align = "center",
             deps.LineWidget:new{
                 dimen = deps.Geom:new{ w = content_w, h = sc(1) },
-                background = deps.Blitbuffer.COLOR_DARK_GRAY,
+                background = UI.getTheme(deps).divider,
             },
             deps.VerticalSpan:new{ width = sc(8) },
             deps.HorizontalGroup:new{
@@ -2173,10 +2583,7 @@ local function buildBeginnerGuideViewClass(deps)
             deps.VerticalSpan:new{ width = sc(8) },
             header_row,
             deps.VerticalSpan:new{ width = sc(8) },
-            deps.LineWidget:new{
-                dimen = deps.Geom:new{ w = content_w, h = sc(1) },
-                background = deps.Blitbuffer.COLOR_DARK_GRAY,
-            },
+            createHeaderRule(deps, content_w),
             deps.VerticalSpan:new{ width = sc(8) },
             tab_bar,
             deps.VerticalSpan:new{ width = sc(12) },
@@ -2282,10 +2689,7 @@ function UI.showSettingsHub(plugin, on_changed)
     local catalog_source = plugin:getCatalogSourceLabel()
     local dialog
 
-    dialog = deps.ButtonDialog:new{
-        title = "設定與進階工具",
-        title_align = "center",
-        buttons = {
+    local buttons = {
             {
                 {
                     text = "安裝位置：" .. mode_text,
@@ -2331,15 +2735,44 @@ function UI.showSettingsHub(plugin, on_changed)
                     end,
                 },
             },
+    }
+    local dev = deps.Device
+    local has_color_cap = dev
+        and (
+            (dev.screen and type(dev.screen.isColorEnabled) == "function" and dev.screen:isColorEnabled() == true)
+            or (type(dev.hasColorScreen) == "function" and dev:hasColorScreen() == true)
+        )
+    if has_color_cap then
+        local gs = _G.G_reader_settings
+        local is_bw = gs and type(gs.readSetting) == "function" and gs:readSetting(UI.SETTING_COLOR_UI) == "bw"
+        table.insert(buttons, {
             {
-                {
-                    text = "關閉",
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                    end,
-                },
+                text = "彩色介面主題：" .. (is_bw and "僅黑白" or "自動彩墨"),
+                callback = function()
+                    deps.UIManager:close(dialog)
+                    if gs and type(gs.saveSetting) == "function" then
+                        gs:saveSetting(UI.SETTING_COLOR_UI, is_bw and "auto" or "bw")
+                    end
+                    if type(on_changed) == "function" then
+                        on_changed()
+                    end
+                end,
             },
+        })
+    end
+    table.insert(buttons, {
+        {
+            text = "關閉",
+            callback = function()
+                deps.UIManager:close(dialog)
+            end,
         },
+    })
+
+    dialog = deps.ButtonDialog:new{
+        title = "設定與進階工具",
+        title_align = "center",
+        buttons = buttons,
     }
     deps.UIManager:show(dialog)
     return dialog
