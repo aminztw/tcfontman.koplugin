@@ -1,0 +1,455 @@
+-- Offline unit tests for tcfontman.koplugin core modules (mirror, catalog, downloader)
+local TMP_ROOT = string.format("/tmp/tcfontman_spec_%d", os.time())
+
+local function writeFile(path, data)
+    local fh = assert(io.open(path, "wb"))
+    fh:write(data)
+    fh:close()
+end
+
+local function readFile(path)
+    local fh = io.open(path, "rb")
+    if not fh then
+        return nil
+    end
+    local data = fh:read("*a")
+    fh:close()
+    return data
+end
+
+-- Minimal JSON decoder for offline tests (handles objects, arrays, strings, numbers, bools, null)
+local function makeJsonStub()
+    local function decode(str)
+        local pos = 1
+        local len = #str
+        local function skipWs()
+            pos = str:match("^%s*()", pos)
+        end
+        local parseValue
+        local function parseString()
+            pos = pos + 1
+            local out = {}
+            while pos <= len do
+                local c = str:sub(pos, pos)
+                if c == '"' then
+                    pos = pos + 1
+                    return table.concat(out)
+                elseif c == "\\" then
+                    pos = pos + 1
+                    local esc = str:sub(pos, pos)
+                    pos = pos + 1
+                    if esc == '"' or esc == "\\" or esc == "/" then
+                        table.insert(out, esc)
+                    elseif esc == "n" then
+                        table.insert(out, "\n")
+                    elseif esc == "r" then
+                        table.insert(out, "\r")
+                    elseif esc == "t" then
+                        table.insert(out, "\t")
+                    elseif esc == "u" then
+                        local hex = str:sub(pos, pos + 3)
+                        pos = pos + 4
+                        local cp = tonumber(hex, 16) or 0
+                        if cp < 0x80 then
+                            table.insert(out, string.char(cp))
+                        elseif cp < 0x800 then
+                            table.insert(out, string.char(0xC0 + math.floor(cp / 64), 0x80 + (cp % 64)))
+                        else
+                            table.insert(
+                                out,
+                                string.char(
+                                    0xE0 + math.floor(cp / 4096),
+                                    0x80 + (math.floor(cp / 64) % 64),
+                                    0x80 + (cp % 64)
+                                )
+                            )
+                        end
+                    end
+                else
+                    table.insert(out, c)
+                    pos = pos + 1
+                end
+            end
+            error("unterminated string")
+        end
+        local function parseNumber()
+            local num_str, next_pos = str:match("^(%-?%d+%.?%d*[eE]?[%+%-]?%d*)()", pos)
+            pos = next_pos
+            return tonumber(num_str)
+        end
+        local function parseArray()
+            pos = pos + 1
+            local arr = {}
+            skipWs()
+            if str:sub(pos, pos) == "]" then
+                pos = pos + 1
+                return arr
+            end
+            while true do
+                skipWs()
+                table.insert(arr, parseValue())
+                skipWs()
+                local ch = str:sub(pos, pos)
+                pos = pos + 1
+                if ch == "]" then
+                    return arr
+                elseif ch ~= "," then
+                    error("expected ',' or ']'")
+                end
+            end
+        end
+        local function parseObject()
+            pos = pos + 1
+            local obj = {}
+            skipWs()
+            if str:sub(pos, pos) == "}" then
+                pos = pos + 1
+                return obj
+            end
+            while true do
+                skipWs()
+                local key = parseString()
+                skipWs()
+                if str:sub(pos, pos) ~= ":" then
+                    error("expected ':'")
+                end
+                pos = pos + 1
+                skipWs()
+                obj[key] = parseValue()
+                skipWs()
+                local ch = str:sub(pos, pos)
+                pos = pos + 1
+                if ch == "}" then
+                    return obj
+                elseif ch ~= "," then
+                    error("expected ',' or '}'")
+                end
+            end
+        end
+        parseValue = function()
+            skipWs()
+            local c = str:sub(pos, pos)
+            if c == '"' then
+                return parseString()
+            elseif c == "{" then
+                return parseObject()
+            elseif c == "[" then
+                return parseArray()
+            elseif c == "t" then
+                pos = pos + 4
+                return true
+            elseif c == "f" then
+                pos = pos + 5
+                return false
+            elseif c == "n" then
+                pos = pos + 4
+                return nil
+            else
+                return parseNumber()
+            end
+        end
+        return parseValue()
+    end
+    return {
+        decode = decode,
+        encode = function()
+            return "{}"
+        end,
+    }
+end
+
+-- Install lightweight KOReader runtime stubs before loading modules
+local mock_https_handler = nil
+local mock_http_handler = nil
+local mock_sha256_value = string.rep("a", 64)
+
+local function installStubs()
+    package.loaded["json"] = makeJsonStub()
+    package.loaded["logger"] = { dbg = function() end, info = function() end, warn = function() end, err = function() end }
+    package.loaded["libs/libkoreader-lfs"] = {
+        attributes = function(path, field)
+            local fh = io.open(path, "rb")
+            if fh then
+                local sz = fh:seek("end") or 0
+                fh:close()
+                if field == "mode" then
+                    return "file"
+                end
+                return { mode = "file", size = sz }
+            end
+            local ok = os.execute('test -d "' .. tostring(path) .. '"')
+            if ok == 0 or ok == true then
+                if field == "mode" then
+                    return "directory"
+                end
+                return { mode = "directory", size = 0 }
+            end
+            return nil
+        end,
+        dir = function()
+            return function()
+                return nil
+            end
+        end,
+    }
+    package.loaded["util"] = {
+        fileExists = function(path)
+            local fh = io.open(path, "rb")
+            if fh then
+                fh:close()
+                return true
+            end
+            return false
+        end,
+        makePath = function(dir)
+            os.execute('mkdir -p "' .. tostring(dir) .. '"')
+            return true
+        end,
+    }
+    package.loaded["ffi/sha2"] = {
+        sha256 = function()
+            return function(chunk)
+                if chunk == nil then
+                    return mock_sha256_value
+                end
+            end
+        end,
+    }
+    package.loaded["socketutil"] = {
+        USER_AGENT = "tcfontman-test",
+        TIMEOUT_CODE = "timeout",
+        SINK_TIMEOUT_CODE = "sink_timeout",
+        SSL_HANDSHAKE_CODE = "ssl_handshake",
+        set_timeout = function() end,
+        reset_timeout = function() end,
+        file_sink = function(fh)
+            return function(chunk)
+                if chunk then
+                    fh:write(chunk)
+                end
+                return 1
+            end
+        end,
+    }
+    package.loaded["socket.http"] = {
+        request = function(opts)
+            if mock_http_handler then
+                return mock_http_handler(opts)
+            end
+            return nil, "offline", nil, "offline"
+        end,
+    }
+    package.loaded["ssl.https"] = {
+        request = function(opts)
+            if mock_https_handler then
+                return mock_https_handler(opts)
+            end
+            return nil, "offline", nil, "offline"
+        end,
+    }
+end
+
+describe("tcfontman.koplugin core", function()
+    local Mirror
+    local Catalog
+    local Downloader
+
+    before_each(function()
+        os.execute('rm -rf "' .. TMP_ROOT .. '" && mkdir -p "' .. TMP_ROOT .. '"')
+        mock_https_handler = nil
+        mock_http_handler = nil
+        mock_sha256_value = string.rep("a", 64)
+        _G.G_reader_settings = nil
+        installStubs()
+        Mirror = dofile("mirror.lua")
+        Catalog = dofile("catalog.lua")
+        Downloader = dofile("downloader.lua")
+    end)
+
+    after_each(function()
+        os.execute('rm -rf "' .. TMP_ROOT .. '"')
+        _G.G_reader_settings = nil
+    end)
+
+    it("normalizes mirror prefixes, checks GitHub allowlist, and enforces SHA-256 for mirroring", function()
+        assert.equals("https://gh.example.org/", Mirror.normalizePrefix("  https://gh.example.org  "))
+        assert.equals("https://gh.example.org/proxy/", Mirror.normalizePrefix("https://gh.example.org/proxy"))
+        assert.is_nil(Mirror.normalizePrefix("http://insecure.example.org/"))
+        assert.is_nil(Mirror.normalizePrefix("https://gh.example.org/?q=1"))
+        assert.is_nil(Mirror.normalizePrefix("https://gh.example.org/ bad"))
+
+        assert.is_true(Mirror.isMirrorable("https://github.com/ButTaiwan/iansui/releases/download/v1/f.zip"))
+        assert.is_true(Mirror.isMirrorable("https://raw.githubusercontent.com/a/b/main/f.ttf"))
+        assert.is_false(Mirror.isMirrorable("https://evil.example.com/font.ttf"))
+        assert.is_false(Mirror.isMirrorable("http://github.com/a/b.ttf"))
+
+        assert.is_false(Mirror.isRetryable(404))
+        assert.is_false(Mirror.isRetryable(403))
+        assert.is_true(Mirror.isRetryable(502))
+        assert.is_true(Mirror.isRetryable(0))
+
+        local url = "https://github.com/ButTaiwan/iansui/releases/download/v1/f.ttf"
+        local valid_sha = string.rep("b", 64)
+
+        -- Without valid SHA-256, mirror candidate is NOT added
+        local c_nohash = Mirror.buildCandidates(url, { mirror_prefix = "https://mirror.example/" })
+        assert.equals(1, #c_nohash)
+        assert.is_false(c_nohash[1].is_mirror)
+
+        -- With valid SHA-256, mirror candidate is appended as fallback (or first when mirror_always=true)
+        local c_fb = Mirror.buildCandidates(url, {
+            mirror_prefix = "https://mirror.example/",
+            expected_sha256 = valid_sha,
+            mirror_always = false,
+        })
+        assert.equals(2, #c_fb)
+        assert.is_false(c_fb[1].is_mirror)
+        assert.is_true(c_fb[2].is_mirror)
+
+        local c_pri = Mirror.buildCandidates(url, {
+            mirror_prefix = "https://mirror.example/",
+            expected_sha256 = valid_sha,
+            mirror_always = true,
+        })
+        assert.equals(2, #c_pri)
+        assert.is_true(c_pri[1].is_mirror)
+        assert.is_false(c_pri[2].is_mirror)
+    end)
+
+    it("loads and validates bundled fonts.json and rejects unsafe or TTC/OTC catalogs", function()
+        local cat = Catalog.new(".", TMP_ROOT .. "/state")
+        local data, source, err = cat:loadCatalog()
+        assert.is_nil(err)
+        assert.equals("bundled", source)
+        assert.is_not_nil(data)
+        assert(#data.fonts > 0)
+
+        local bad_ttc = TMP_ROOT .. "/bad_ttc.json"
+        writeFile(bad_ttc, '{"fonts":[{"id":"x","name":"X","version":"1","format":"ttc","url":"https://a/b","target_filename":"x.ttc"}]}')
+        local d1, e1 = cat:loadCatalogFromPath(bad_ttc)
+        assert.is_nil(d1)
+        assert.matches("TTC/OTC", e1)
+
+        local bad_path = TMP_ROOT .. "/bad_path.json"
+        writeFile(bad_path, '{"fonts":[{"id":"x","name":"X","version":"1","format":"ttf","url":"https://a/b","target_filename":"../evil.ttf"}]}')
+        local d2, e2 = cat:loadCatalogFromPath(bad_path)
+        assert.is_nil(d2)
+        assert.matches("不安全", e2)
+    end)
+
+    it("validates safe paths, atomic writes, font magic headers, SHA-256, and /proc/meminfo", function()
+        assert.is_true(Downloader.isSafeFilename("Iansui-Regular.ttf"))
+        assert.is_false(Downloader.isSafeFilename("../evil.ttf"))
+        assert.is_false(Downloader.isSafeFilename("a/b.ttf"))
+        assert.is_false(Downloader.isSafeFilename(".."))
+
+        assert.is_true(Downloader.isSafeRelPath("fonts/Iansui-Regular.ttf"))
+        assert.is_false(Downloader.isSafeRelPath("/etc/passwd"))
+        assert.is_false(Downloader.isSafeRelPath("fonts/../../evil.ttf"))
+        assert.is_false(Downloader.isSafeRelPath("C:\\evil.ttf"))
+
+        local target = TMP_ROOT .. "/font.ttf"
+        local ok_w, err_w = Downloader.writeFileAtomic(target, "\0\1\0\0" .. string.rep("x", 16))
+        assert.is_true(ok_w, err_w)
+        assert.equals(20, #readFile(target))
+
+        local ok_magic = Downloader.isValidFontBinary(target)
+        assert.is_true(ok_magic)
+
+        local bad_font = TMP_ROOT .. "/bad.ttf"
+        writeFile(bad_font, "<html>error</html>")
+        local ok_bad = Downloader.isValidFontBinary(bad_font)
+        assert.is_false(ok_bad)
+
+        -- SHA-256 and size verification
+        local v_ok, v_sz, v_sha = Downloader.verifyFile(target, 20, string.rep("a", 64))
+        assert.is_true(v_ok)
+        assert.equals(20, v_sz)
+        assert.equals(string.rep("a", 64), v_sha)
+
+        local v_fail, v_err = Downloader.verifyFile(target, 20, string.rep("f", 64))
+        assert.is_false(v_fail)
+        assert.matches("SHA%-256", v_err)
+
+        local v_sz_fail, v_sz_err = Downloader.verifyFile(target, 999, string.rep("a", 64))
+        assert.is_false(v_sz_fail)
+        assert.matches("大小不符", v_sz_err)
+
+        local mem_path = TMP_ROOT .. "/meminfo"
+        writeFile(mem_path, "MemTotal:       512000 kB\nMemFree:        100000 kB\nMemAvailable:   250000 kB\n")
+        local mem = Downloader.getMemoryInfo(mem_path)
+        assert.equals(512000, mem.total_kb)
+        assert.equals(250000, mem.available_kb)
+    end)
+
+    it("blocks HTTPS to HTTP redirect downgrade in LuaSec fallback", function()
+        Downloader.hasCurl = function()
+            return false
+        end
+        Downloader.hasGnuWget = function()
+            return false
+        end
+        mock_https_handler = function()
+            return 1, 302, { location = "http://downgraded.example.com/font.ttf" }, "HTTP/1.1 302 Found"
+        end
+        local dest = TMP_ROOT .. "/dl.tmp"
+        local ok, err = Downloader.downloadToFile("https://github.com/org/repo/font.ttf", dest, {})
+        assert.is_false(ok)
+        assert.matches("HTTPS 降級轉址", err)
+    end)
+
+    it("enforces HTTPS URLs and valid 64-hex SHA-256 on every entry in bundled fonts.json", function()
+        local cat = Catalog.new(".", TMP_ROOT .. "/state_sec")
+        local data, _, err = cat:loadCatalog()
+        assert.is_nil(err)
+        local checked = 0
+        for _, font in ipairs(data.fonts) do
+            local entries = {}
+            if type(font.variants) == "table" and next(font.variants) ~= nil then
+                for _, v in pairs(font.variants) do
+                    table.insert(entries, v)
+                end
+            else
+                table.insert(entries, font)
+            end
+            for _, entry in ipairs(entries) do
+                checked = checked + 1
+                assert.matches("^https://", entry.url, "non-HTTPS url in fonts.json: " .. tostring(font.id))
+                assert.is_true(
+                    Mirror.isValidSha256(entry.sha256),
+                    "missing or invalid SHA-256 in fonts.json: " .. tostring(font.id)
+                )
+            end
+        end
+        assert.is_true(checked >= 15)
+    end)
+
+    it("detects Kindle/Kobo/Android platform profiles and formats progress states cleanly", function()
+        local Progress = dofile("progress.lua")
+        assert.equals("512 KB", Progress.formatBytes(512 * 1024))
+        assert.equals("2.5 MB", Progress.formatBytes(2.5 * 1024 * 1024))
+        assert.matches("校驗 SHA%-256", Progress.formatProgressText("下載中", 0, 100, "verifying"))
+        assert.matches("解壓字型", Progress.formatProgressText("下載中", 0, 100, "extracting"))
+        assert.matches("寫入目標字型目錄", Progress.formatProgressText("下載中", 0, 100, "installing"))
+        assert.matches("50%%", Progress.formatProgressText("下載字型\n點此取消", 500 * 1024, 1000 * 1024, "downloading"))
+        assert.matches("鏡像下載中", Progress.formatProgressText("下載字型", 1024 * 1024, 2 * 1024 * 1024, "mirror"))
+
+        local phase_file = TMP_ROOT .. "/phase.txt"
+        writeFile(phase_file, "  verifying \n")
+        assert.equals("verifying", Progress.readPhase(phase_file))
+
+        package.loaded["datastorage"] = { getDataDir = function() return TMP_ROOT .. "/data" end }
+        package.loaded["fontlist"] = { fontdir = TMP_ROOT .. "/fonts", getFontList = function() return {} end }
+        package.loaded["ffi/util"] = { realpath = function(p) return p end }
+        package.loaded["device"] = {
+            isKindle = function() return false end,
+            isKobo = function() return true end,
+            isAndroid = function() return false end,
+        }
+        local Platform = dofile("platform.lua")
+        local info = Platform.detect()
+        assert.equals("kobo", info.id)
+        assert.equals("/mnt/onboard/fonts", info.shared_dir)
+        assert.is_true(info.shared_supported)
+    end)
+end)

@@ -67,7 +67,7 @@ jobs:
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/main.lua'
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/_meta.lua'
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/fonts.json'
-          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|\.git/|.*\._)'; then
+          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|spec/|test\.lua|\.git/|\.github/|.*\._)'; then
             echo "Unexpected development or metadata files found in zip"
             exit 1
           fi

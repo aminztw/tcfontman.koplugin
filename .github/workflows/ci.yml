@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install LuaJIT, luacheck, and zip tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y luajit lua-check zip unzip
+
+      - name: Syntax check runtime Lua files
+        run: |
+          for f in _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua ui.lua main.lua; do
+            echo "Checking $f"
+            luajit -bl "$f" /dev/null
+          done
+
+      - name: Run luacheck
+        run: luacheck _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua ui.lua main.lua
+
+      - name: Run unit tests
+        run: luajit test.lua
+
+      - name: Test zip packaging
+        run: |
+          rm -rf dist
+          mkdir -p dist/tcfontman.koplugin
+          cp -R \
+            _meta.lua \
+            platform.lua \
+            catalog.lua \
+            mirror.lua \
+            progress.lua \
+            downloader.lua \
+            ui.lua \
+            main.lua \
+            fonts.json \
+            LICENSE \
+            CHANGELOG.md \
+            README.md \
+            dist/tcfontman.koplugin/
+
+          (
+            cd dist
+            zip -r tcfontman.koplugin.zip tcfontman.koplugin
+            sha256sum tcfontman.koplugin.zip > tcfontman.koplugin.zip.sha256
+            sha256sum -c tcfontman.koplugin.zip.sha256
+          )
+
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/main.lua'
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/_meta.lua'
+          unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/fonts.json'
+          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|spec/|test\.lua|\.git/|\.github/|.*\._)'; then
+            echo "Unexpected development or metadata files found in zip"
+            exit 1
+          fi

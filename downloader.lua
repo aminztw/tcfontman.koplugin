@@ -373,20 +373,29 @@ local function downloadWithCurl(url, dest_tmp, opts)
     end
 
     local pid_prefix = pid_file and ("echo $$ > " .. shellQuote(pid_file) .. "; exec ") or ""
-    local cmd = pid_prefix .. table.concat({
+    local proto_flag = url:match("^https://") and "--proto-redir =https" or nil
+    local parts = {
         "curl -fSL",
         "--connect-timeout", tostring(connect_timeout),
         "--max-time", tostring(max_time),
         "--retry 2",
         "--retry-delay 2",
         "--max-filesize", tostring(limit),
+    }
+    if proto_flag then
+        table.insert(parts, proto_flag)
+    end
+    for _, p in ipairs({
         "--user-agent", shellQuote(ua),
         "-o", shellQuote(dest_tmp),
         "-w '%{http_code}'",
         shellQuote(url),
         ">", shellQuote(code_file),
         "2>", shellQuote(err_file),
-    }, " ")
+    }) do
+        table.insert(parts, p)
+    end
+    local cmd = pid_prefix .. table.concat(parts, " ")
 
     local ok, status, code = os.execute(cmd)
     local exit_code = getExecExitCode(ok, status, code)
@@ -574,6 +583,9 @@ local function downloadWithLuaSec(url, dest_tmp, opts)
                 if not next_url then
                     return false, "HTTP " .. tostring(num_code) .. " 轉址缺少 Location 標頭", num_code, false
                 end
+                if is_https and not next_url:match("^https://") then
+                    return false, "拒絕不安全的 HTTPS 降級轉址", num_code, false
+                end
                 current_url = next_url
             elseif num_code == 200 then
                 local sz = getFileSize(dest_tmp)
@@ -688,14 +700,22 @@ function Downloader.probeContentLength(url, opts)
     end
     local timeout = tonumber(opts.timeout) or 10
     local ua = opts.user_agent or socketutil.USER_AGENT or "KOReader-tcfontman"
-    local cmd = table.concat({
+    local parts = {
         "curl -sSL -I",
         "--connect-timeout", tostring(timeout),
         "--max-time", tostring(timeout),
+    }
+    if url:match("^https://") then
+        table.insert(parts, "--proto-redir =https")
+    end
+    for _, p in ipairs({
         "--user-agent", shellQuote(ua),
         shellQuote(url),
         "2>/dev/null",
-    }, " ")
+    }) do
+        table.insert(parts, p)
+    end
+    local cmd = table.concat(parts, " ")
     local out = readCommandOutput(cmd)
     if type(out) ~= "string" or out == "" then
         return nil

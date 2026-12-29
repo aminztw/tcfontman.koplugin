@@ -228,8 +228,10 @@ function Mirror.buildCandidates(url, opts)
 end
 
 local function probeWithCurl(url, timeout, ua)
+    local proto_flag = url:match("^https://") and "--proto-redir =https" or ""
     local head_cmd = table.concat({
         "curl -sS -L -I",
+        proto_flag,
         "-o /dev/null",
         "-w '%{http_code}'",
         "--connect-timeout", tostring(timeout),
@@ -244,6 +246,7 @@ local function probeWithCurl(url, timeout, ua)
     if code == 0 or code == 405 then
         local get_cmd = table.concat({
             "curl -sS -L -r 0-0",
+            proto_flag,
             "-o /dev/null",
             "-w '%{http_code}'",
             "--connect-timeout", tostring(timeout),
