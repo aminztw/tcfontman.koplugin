@@ -387,7 +387,17 @@
       "installed_size": 35170416,
       "sha256": "c768fd781c4711193e97572fad2de185feb441b82b93ee6c40e421ffdcd9a683",
       "target_filename": "TW-Sung.ttf",
-      "description": "國家發展委員會 CNS 11643 中文標準交換碼全字庫正宋體主字檔（39,203 字，含直排 vert 標點表），臺灣教育部標準正字、罕見字與古籍閱讀推薦。"
+      "description": "國家發展委員會 CNS 11643 中文標準交換碼全字庫正宋體主字檔（39,203 字，含直排 vert 標點表），臺灣教育部標準正字、罕見字與古籍閱讀推薦。",
+      "fallback_pack": {
+        "id": "cns_tw_sung_extb",
+        "label": "古籍罕字補字包（Ext-B）",
+        "url": "https://github.com/aminztw/tcfontman.koplugin/releases/download/fonts-cns11643-11512.1/TW-Sung-Ext-B.ttf",
+        "download_size": 65966584,
+        "installed_size": 65966584,
+        "sha256": "cdf14baebad6a4089c73c192e80200413c00ca7c6f84ebc51b3831ab9163315b",
+        "target_filename": "TW-Sung-Ext-B.ttf",
+        "family_name": "TW-Sung-Ext-B"
+      }
     },
     {
       "id": "cns_tw_kai",
@@ -403,7 +413,17 @@
       "installed_size": 36705816,
       "sha256": "535a4061443e1cc2ef9cb714653d536076aa73d239a391bf8b43d142a99b4724",
       "target_filename": "TW-Kai.ttf",
-      "description": "國家發展委員會 CNS 11643 中文標準交換碼全字庫正楷體主字檔（39,202 字，含直排 vert 標點表），筆畫標準工整，適合法規、教材與古籍閱讀。"
+      "description": "國家發展委員會 CNS 11643 中文標準交換碼全字庫正楷體主字檔（39,202 字，含直排 vert 標點表），筆畫標準工整，適合法規、教材與古籍閱讀。",
+      "fallback_pack": {
+        "id": "cns_tw_kai_extb",
+        "label": "古籍罕字補字包（Ext-B）",
+        "url": "https://github.com/aminztw/tcfontman.koplugin/releases/download/fonts-cns11643-11512.1/TW-Kai-Ext-B.ttf",
+        "download_size": 46009988,
+        "installed_size": 46009988,
+        "sha256": "1db18e4eee605fd8ba6053f7e64a37b4356b8a619034b1effbea4c4ac4c5a2aa",
+        "target_filename": "TW-Kai-Ext-B.ttf",
+        "family_name": "TW-Kai-Ext-B"
+      }
     }
   ]
 }

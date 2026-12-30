@@ -155,6 +155,27 @@ local function validateCatalogTable(data)
                 return false, font.id .. " 目標檔名為 TTC/OTC"
             end
         end
+        if type(font.fallback_pack) == "table" then
+            local fp = font.fallback_pack
+            if type(fp.id) ~= "string" or fp.id == ""
+                or type(fp.url) ~= "string" or fp.url == ""
+                or type(fp.target_filename) ~= "string" or fp.target_filename == ""
+                or type(fp.sha256) ~= "string" or fp.sha256 == "" then
+                return false, font.id .. " 的 fallback_pack 缺少必要欄位"
+            end
+            if not fp.url:match("^https://") then
+                return false, font.id .. " 的 fallback_pack 必須使用 HTTPS：" .. fp.url
+            end
+            if not (fp.sha256:match("^[0-9a-fA-F]+$") and #fp.sha256 == 64) then
+                return false, font.id .. " 的 fallback_pack sha256 無效"
+            end
+            if not isSafeFilename(fp.target_filename) then
+                return false, font.id .. " 的 fallback_pack 目標檔名不安全：" .. fp.target_filename
+            end
+            if hasForbiddenExtension(fp.target_filename) then
+                return false, font.id .. " 的 fallback_pack 目標檔名為 TTC/OTC"
+            end
+        end
     end
     return true
 end

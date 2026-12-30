@@ -897,20 +897,24 @@ function TCFontMan:executeInstall(font, spec, mode, target_dir, on_done_callback
             end
 
             local final_msg = table.concat(msg_lines, "\n")
-            if Device:canRestart() then
-                UIManager:show(ConfirmBox:new{
-                    text = final_msg,
-                    ok_text = "立即重啟 KOReader",
-                    cancel_text = "稍後再說",
-                    ok_callback = function()
-                        UIManager:restartKOReader()
-                    end,
-                })
-            else
-                UIManager:show(InfoMessage:new{ text = final_msg })
-            end
+            self:showRestartPrompt(final_msg)
         end)
     end)
+end
+
+function TCFontMan:showRestartPrompt(msg)
+    if Device:canRestart() then
+        UIManager:show(ConfirmBox:new{
+            text = msg,
+            ok_text = "立即重啟 KOReader",
+            cancel_text = "稍後再說",
+            ok_callback = function()
+                UIManager:restartKOReader()
+            end,
+        })
+    else
+        UIManager:show(InfoMessage:new{ text = msg })
+    end
 end
 
 function TCFontMan:confirmRemoveFont(font, record, on_done_callback)
@@ -954,6 +958,257 @@ function TCFontMan:confirmRemoveFont(font, record, on_done_callback)
             UIManager:show(InfoMessage:new{ text = msg })
         end,
     })
+end
+
+function TCFontMan:setFallbackFontSetting(font_family)
+    if G_reader_settings and type(font_family) == "string" and font_family ~= "" then
+        G_reader_settings:saveSetting("fallback_font", font_family)
+        if type(G_reader_settings.flush) == "function" then
+            G_reader_settings:flush()
+        end
+        return true
+    end
+    return false
+end
+
+function TCFontMan:clearFallbackFontSetting()
+    if G_reader_settings then
+        G_reader_settings:saveSetting("fallback_font", nil)
+        if type(G_reader_settings.flush) == "function" then
+            G_reader_settings:flush()
+        end
+        return true
+    end
+    return false
+end
+
+function TCFontMan:getFallbackPackStatus(font)
+    local fp = font and font.fallback_pack
+    if type(fp) ~= "table" or type(fp.target_filename) ~= "string" or fp.target_filename == "" then
+        return nil
+    end
+    local target_dir = self:getTargetDir()
+    local filepath = target_dir .. "/" .. fp.target_filename
+    local exists = util.fileExists(filepath)
+    local cur_fb = G_reader_settings and G_reader_settings:readSetting("fallback_font") or nil
+    local face = (exists and Downloader.readFontFamilyName(filepath)) or fp.family_name
+    local active = exists and (cur_fb ~= nil) and (face ~= nil) and (cur_fb == face)
+    return {
+        pack = fp,
+        target_dir = target_dir,
+        filepath = filepath,
+        exists = exists,
+        active = active,
+        family_name = face,
+        current_fallback = cur_fb,
+    }
+end
+
+function TCFontMan:openFallbackPackMenu(font, on_done_callback)
+    local st = self:getFallbackPackStatus(font)
+    if not st then
+        return
+    end
+    if not st.exists then
+        self:startFallbackInstallFlow(font, on_done_callback)
+        return
+    end
+    local label = st.pack.label or "古籍罕字補字包（Ext-B）"
+    local size_str = formatBytes(st.pack.installed_size or st.pack.download_size)
+    local dialog
+    local buttons = {}
+    if st.active then
+        table.insert(buttons, {
+            {
+                text = "取消設為備援（恢復系統預設）",
+                callback = function()
+                    UIManager:close(dialog)
+                    self:clearFallbackFontSetting()
+                    invokeCallback(on_done_callback)
+                    UIManager:show(InfoMessage:new{
+                        text = "已恢復 KOReader 預設系統備援字型。\n重啟 KOReader 或重新開啟書籍後生效。",
+                    })
+                end,
+            },
+        })
+    else
+        table.insert(buttons, {
+            {
+                text = "設為 KOReader 預設備援字型",
+                callback = function()
+                    UIManager:close(dialog)
+                    local ok = self:setFallbackFontSetting(st.family_name)
+                    invokeCallback(on_done_callback)
+                    if ok then
+                        self:showRestartPrompt(
+                            "已將「" .. label .. "」設為 KOReader 預設備援字型（"
+                                .. tostring(st.family_name) .. "）。\n\n"
+                                .. "請重啟 KOReader 或重新開啟書籍即可生效。\n"
+                                .. "※ 此設定僅在 KOReader 內自動生效，Kindle／Kobo 原生書櫃不會套用。"
+                        )
+                    else
+                        UIManager:show(InfoMessage:new{ text = "無法寫入 KOReader 備援字型設定。" })
+                    end
+                end,
+            },
+        })
+    end
+    table.insert(buttons, {
+        {
+            text = string.format("移除補字包檔案（釋放 %s）", size_str),
+            callback = function()
+                UIManager:close(dialog)
+                UIManager:show(ConfirmBox:new{
+                    text = string.format(
+                        "確定要移除「%s」嗎？\n將刪除 %s（約 %s）。",
+                        label,
+                        st.pack.target_filename,
+                        size_str
+                    ),
+                    ok_text = "確定移除",
+                    cancel_text = "取消",
+                    ok_callback = function()
+                        local ok, err = os.remove(st.filepath)
+                        if not ok then
+                            UIManager:show(InfoMessage:new{
+                                text = "刪除補字包失敗：" .. tostring(err),
+                            })
+                            return
+                        end
+                        if st.active then
+                            self:clearFallbackFontSetting()
+                        end
+                        invokeCallback(on_done_callback)
+                        UIManager:show(InfoMessage:new{
+                            text = "已移除「" .. label .. "」。"
+                                .. (st.active and "\n已同步恢復 KOReader 預設備援字型。" or ""),
+                        })
+                    end,
+                })
+            end,
+        },
+    })
+    table.insert(buttons, {
+        {
+            text = "關閉",
+            callback = function()
+                UIManager:close(dialog)
+            end,
+        },
+    })
+    dialog = ButtonDialog:new{
+        title = label .. (st.active and "（目前啟用中）" or "（已下載・未設為備援）"),
+        title_align = "left",
+        buttons = buttons,
+    }
+    UIManager:show(dialog)
+end
+
+function TCFontMan:startFallbackInstallFlow(font, on_done_callback)
+    local fp = font and font.fallback_pack
+    if type(fp) ~= "table" or not fp.url or not fp.target_filename then
+        return
+    end
+    local target_dir = self:getTargetDir()
+    local target_path = target_dir .. "/" .. fp.target_filename
+    local label = fp.label or "古籍罕字補字包（Ext-B）"
+    local display_name = (font.name or fp.id) .. " · " .. label
+
+    if util.fileExists(target_path) then
+        self:openFallbackPackMenu(font, on_done_callback)
+        return
+    end
+
+    util.makePath(target_dir)
+    util.makePath(self.cache_dir)
+
+    local dl_size = tonumber(fp.download_size) or 0
+    local inst_size = tonumber(fp.installed_size) or dl_size
+    if dl_size > 0 then
+        local need_cache = dl_size + 16 * 1024 * 1024
+        local cache_free = Downloader.getFreeSpaceBytes(self.cache_dir)
+        if cache_free and cache_free < need_cache then
+            UIManager:show(InfoMessage:new{
+                text = string.format(
+                    "快取空間不足，已取消下載補字包。\n需要：約 %s\n剩餘：%s",
+                    formatBytes(need_cache), formatBytes(cache_free)
+                ),
+            })
+            return
+        end
+        local need_target = inst_size + 16 * 1024 * 1024
+        local target_free = Downloader.getFreeSpaceBytes(target_dir)
+        if target_free and target_free < need_target then
+            UIManager:show(InfoMessage:new{
+                text = string.format(
+                    "裝置字型資料夾空間不足，已取消下載補字包。\n需要：約 %s\n剩餘：%s",
+                    formatBytes(need_target), formatBytes(target_free)
+                ),
+            })
+            return
+        end
+    end
+
+    NetworkMgr:runWhenOnline(function()
+        Trapper:wrap(function()
+            local dl_tmp = self.cache_dir .. "/" .. fp.id .. ".ttf.tmp"
+            local pid_file = self.cache_dir .. "/" .. fp.id .. ".pid"
+            local status_file = self.cache_dir .. "/" .. fp.id .. ".status"
+            local job = {
+                id = fp.id,
+                url = fp.url,
+                format = "ttf",
+                download_size = fp.download_size,
+                sha256 = fp.sha256,
+                target_filename = fp.target_filename,
+                target_dir = target_dir,
+                cache_dir = self.cache_dir,
+                user_agent = socketutil.USER_AGENT or "KOReader-tcfontman",
+                mirror_prefix = Mirror.getPrefix(),
+                mirror_always = Mirror.isAlwaysEnabled(),
+                pid_file = pid_file,
+                status_file = status_file,
+            }
+            local dl_msg = "正在下載補字包：" .. display_name .. "\n（點擊螢幕可取消）"
+            collectgarbage("collect")
+            local toast = Progress.Toast:new{ text = dl_msg }
+            UIManager:show(toast)
+            local stop_progress = Progress.start(toast, dl_msg, {
+                dl_tmp = dl_tmp,
+                status_file = status_file,
+                total_bytes = fp.download_size,
+            })
+            local completed, res = Trapper:dismissableRunInSubprocess(function()
+                return Downloader.runInstallJob(job)
+            end, toast)
+            stop_progress()
+            toast.dismiss_callback = nil
+            toast:close()
+
+            if not completed then
+                Downloader.killSubprocessChild(pid_file)
+                Downloader.cleanupJobTemp(self.cache_dir, fp.id)
+                UIManager:show(InfoMessage:new{ text = "已取消下載：" .. display_name })
+                return
+            end
+            if not res or not res.ok then
+                Downloader.cleanupJobTemp(self.cache_dir, fp.id)
+                UIManager:show(InfoMessage:new{
+                    text = "補字包下載失敗：\n" .. tostring(res and res.err or "未知錯誤"),
+                })
+                return
+            end
+            local face = res.font_family or fp.family_name
+            self:setFallbackFontSetting(face)
+            invokeCallback(on_done_callback)
+            self:showRestartPrompt(
+                "已安裝「" .. label .. "」並自動設為 KOReader 預設備援字型（"
+                    .. tostring(face) .. "）！\n\n"
+                    .. "請重啟 KOReader 或重新開啟書籍即可生效。\n"
+                    .. "※ 此補字包僅在 KOReader 內自動生效，Kindle／Kobo 原生書櫃不會套用。"
+            )
+        end)
+    end)
 end
 
 function TCFontMan:showDirectoryStatus()
@@ -1046,8 +1301,9 @@ function TCFontMan:showLicensesAndSources()
         "清單版本：" .. tostring(catalog_data.catalog_version or "未標記")
             .. "（更新日期：" .. tostring(catalog_data.updated_at or "未知") .. "）",
         "",
-        "本外掛本體不包含任何字型檔，所有字型均從官方 GitHub 下載。",
-        "多數字型採用 SIL OFL 1.1 授權，霞鶩新緻宋＋採用 IPA Font License 1.0，各字型授權如下。",
+        "本外掛本體不包含任何字型檔，所有字型均從官方來源或固定 SHA-256 鏡像下載。",
+        "多數字型採用 SIL OFL 1.1 授權，霞鶩新緻宋＋採用 IPA Font License 1.0，"
+            .. "全字庫正宋體／正楷體採用 OGDL-TW-1.0，各字型授權如下。",
         "本外掛不修改任何字型二進位內容。",
         "",
     }
@@ -1065,6 +1321,10 @@ function TCFontMan:showLicensesAndSources()
         else
             table.insert(lines, "   檔名：" .. tostring(font.target_filename))
             table.insert(lines, "   連結：" .. tostring(font.url))
+        end
+        if type(font.fallback_pack) == "table" and font.fallback_pack.url then
+            table.insert(lines, "   [補字包] " .. tostring(font.fallback_pack.target_filename))
+            table.insert(lines, "            " .. tostring(font.fallback_pack.url))
         end
         table.insert(lines, "")
     end

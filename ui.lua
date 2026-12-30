@@ -2142,6 +2142,36 @@ local function buildFontDetailViewClass(deps)
             }))
         end
 
+        local fb_status = self.plugin
+            and type(self.plugin.getFallbackPackStatus) == "function"
+            and self.plugin:getFallbackPackStatus(self.font)
+            or nil
+        if fb_status and fb_status.pack then
+            local fp = fb_status.pack
+            local base_label = fp.label or "古籍罕字補字包（Ext-B）"
+            local fp_label
+            if fb_status.active then
+                fp_label = "✓ 已啟用" .. base_label .. "（點此管理）"
+            elseif fb_status.exists then
+                fp_label = "管理" .. base_label .. "（已下載・未設為備援）"
+            else
+                fp_label = string.format("＋ 安裝%s（%s）", base_label, UI.formatBytes(fp.download_size))
+            end
+            table.insert(action_rows, deps.VerticalSpan:new{ width = sc(8) })
+            table.insert(action_rows, createButton(deps, {
+                text = fp_label,
+                width = content_w,
+                height = sc(46),
+                text_font_size = 17,
+                min_font_size = 14,
+                tone = fb_status.active and "success" or "chip",
+                show_parent = self,
+                callback = function()
+                    self.plugin:openFallbackPackMenu(self.font, on_changed)
+                end,
+            }))
+        end
+
         if record and not record.external then
             local gap = sc(10)
             local half_w = math.floor((content_w - gap) / 2)

@@ -412,6 +412,9 @@ describe("tcfontman.koplugin core", function()
             else
                 table.insert(entries, font)
             end
+            if type(font.fallback_pack) == "table" then
+                table.insert(entries, font.fallback_pack)
+            end
             for _, entry in ipairs(entries) do
                 checked = checked + 1
                 assert.matches("^https://", entry.url, "non-HTTPS url in fonts.json: " .. tostring(font.id))
@@ -635,5 +638,45 @@ describe("tcfontman.koplugin core", function()
         assert.equals("exit", last_dialog.buttons[3][1].id)
         table.sort(created_icons)
         assert.equals("appbar.settings,close,info", table.concat(created_icons, ","))
+    end)
+
+    it("validates fallback_pack security rules in Catalog", function()
+        local function checkWithPack(url, sha, fname)
+            local json_str = string.format(
+                '{"schema_version":1,"fonts":[{"id":"test_cns","name":"Test CNS","version":"1.0",'
+                    .. '"format":"ttf","url":"https://github.com/org/repo/releases/download/v1/Main.ttf",'
+                    .. '"sha256":"%s","target_filename":"Main.ttf",'
+                    .. '"fallback_pack":{"id":"test_extb","label":"Ext-B","url":"%s",'
+                    .. '"sha256":"%s","target_filename":"%s"}}]}',
+                string.rep("a", 64),
+                url,
+                sha,
+                fname
+            )
+            local cat = Catalog.new(".", TMP_ROOT .. "/state_fb")
+            local tmp_json = TMP_ROOT .. "/fb_test.json"
+            writeFile(tmp_json, json_str)
+            return cat:loadCatalogFromPath(tmp_json)
+        end
+
+        local valid_url = "https://github.com/org/repo/releases/download/v1/ExtB.ttf"
+        local valid_sha = string.rep("b", 64)
+        assert.is_not_nil((checkWithPack(valid_url, valid_sha, "ExtB.ttf")))
+
+        local d1, e1 = checkWithPack("http://github.com/org/repo/ExtB.ttf", valid_sha, "ExtB.ttf")
+        assert.is_nil(d1)
+        assert.matches("HTTPS", e1)
+
+        local d2, e2 = checkWithPack(valid_url, "not_a_sha", "ExtB.ttf")
+        assert.is_nil(d2)
+        assert.matches("sha256", e2)
+
+        local d3, e3 = checkWithPack(valid_url, valid_sha, "../escape.ttf")
+        assert.is_nil(d3)
+        assert.matches("不安全", e3)
+
+        local d4, e4 = checkWithPack(valid_url, valid_sha, "ExtB.ttc")
+        assert.is_nil(d4)
+        assert.matches("TTC", e4)
     end)
 end)
