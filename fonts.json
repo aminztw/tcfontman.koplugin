@@ -13,14 +13,14 @@
       "license": "SIL OFL 1.1",
       "version": "20261012",
       "format": "ttf",
-      "default_variant": "S2T_TW",
-      "description": "衍生自原俠正楷 v1.20 的去重增粗 Medium 簡轉繁楷體，看簡體電子書時可自動以繁體顯示，提供「台灣用語版（-TW）」與「穩定通用版（-T）」。",
+      "default_variant": "S2T_T",
+      "description": "衍生自原俠正楷 v1.20 的去重增粗 Medium 簡轉繁楷體，看簡體電子書時可自動以繁體顯示，預設提供「穩定通用版（-T）」，另備「台灣用語版（-TW）」。",
       "warnings": [
-        "「台灣用語版（-TW）」會依詞彙自動選字並轉台灣慣用語（如軟件→軟體）；若在少數閱讀器遇到疊字或異常，請改裝「穩定通用版（-T）」。"
+        "KOReader（crengine）推薦使用「穩定通用版（-T）」，各閱讀器排版最穩；「台灣用語版（-TW）」在部分閱讀器或引擎上可能出現疊字錯位。"
       ],
       "variants": {
         "S2T_TW": {
-          "label": "簡轉繁・台灣用語版（-TW，建議）",
+          "label": "簡轉繁・台灣用語版（-TW）",
           "url": "https://github.com/huthief/BailuKai/releases/download/20261012/BailuKai-Medium-TW.ttf",
           "download_size": 10167148,
           "installed_size": 10167148,
@@ -28,7 +28,7 @@
           "target_filename": "BailuKai-Medium-TW.ttf"
         },
         "S2T_T": {
-          "label": "簡轉繁・穩定通用版（-T）",
+          "label": "簡轉繁・穩定通用版（-T，建議）",
           "url": "https://github.com/huthief/BailuKai/releases/download/20261012/BailuKai-Medium-T.ttf",
           "download_size": 14750552,
           "installed_size": 14750552,

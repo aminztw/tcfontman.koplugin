@@ -2158,7 +2158,7 @@ local function buildFontDetailViewClass(deps)
                 if self.font.variants["S2T_STD"] then
                     table.insert(desc_parts, "選擇小撇步：想連詞彙一起轉成台灣用語，推薦選「台灣用語版（-TW，建議）」；只想轉繁體字形不改用語，可選「標準字形版」。")
                 else
-                    table.insert(desc_parts, "選擇小撇步：若想自動轉詞彙與台灣慣用語，推薦選「台灣用語版（-TW，建議）」；若遇到疊字或相容問題，可改裝「穩定通用版（-T）」。")
+                    table.insert(desc_parts, "選擇小撇步：在 KOReader 推薦選「穩定通用版（-T，建議）」，排版最穩不疊字；若想連詞彙一起轉台灣用語且目標書櫃相容，可試「台灣用語版（-TW）」。")
                 end
             else
                 table.insert(desc_parts, "選擇小撇步：若無特殊需求，推薦選「台灣標準寫法（建議）」；偏愛傳統書籍印刷筆劃可選「傳承印刷寫法」。")
@@ -2536,7 +2536,7 @@ function UI.showVariantPicker(font, status, record, plugin, on_pick)
         if font.variants["S2T_STD"] then
             picker_hint = "\n\n不確定要選哪個？選「台灣用語版（-TW，建議）」就對了！\n• -TW 台灣用語版：自動選字＋轉台灣詞彙（如鼠標→滑鼠）\n• 標準字形版：只轉繁體字形，不更動原書用語"
         else
-            picker_hint = "\n\n不確定要選哪個？選「台灣用語版（-TW，建議）」就對了！\n• -TW 台灣用語版：依詞彙自動選字＋轉台灣慣用語\n• -T 穩定通用版：單字對應，各閱讀器相容性最穩"
+            picker_hint = "\n\n不確定要選哪個？在 KOReader 選「穩定通用版（-T，建議）」最穩！\n• -T 穩定通用版：各閱讀器相容性最穩，不疊字\n• -TW 台灣用語版：會轉台灣詞彙，但在部分引擎可能疊字"
         end
     else
         picker_hint = "\n\n不確定要選哪個？選「台灣標準寫法（建議）」就對了！\n• 台灣標準：符合日常教育筆劃\n• 傳承印刷：傳統古典書籍筆劃"

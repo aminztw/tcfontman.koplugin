@@ -428,10 +428,12 @@ describe("tcfontman.koplugin core", function()
         assert.equals(18, #data.fonts)
         local UI = dofile("ui.lua")
         local found_genryu = nil
+        local found_bailu = nil
         for _, font in ipairs(data.fonts) do
             if font.id == "genryu_min2_tw_medium" then
                 found_genryu = font
-                break
+            elseif font.id == "bailukai_medium" then
+                found_bailu = font
             end
         end
         assert.is_not_nil(found_genryu)
@@ -440,6 +442,9 @@ describe("tcfontman.koplugin core", function()
         assert.is_not_nil(UI.getFontBadge(found_genryu))
         assert.is_not_nil(UI.getFontRelationText(found_genryu))
         assert.is_not_nil(UI.getFontLineage(found_genryu))
+        assert.is_not_nil(found_bailu)
+        assert.equals("S2T_T", found_bailu.default_variant)
+        assert.equals("S2T_T", cat:getVariantKeys(found_bailu)[1])
     end)
 
     it("detects Kindle/Kobo/Android platform profiles and formats progress states cleanly", function()
