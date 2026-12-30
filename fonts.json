@@ -16,7 +16,7 @@
       "default_variant": "S2T_T",
       "description": "衍生自原俠正楷 v1.20 的去重增粗 Medium 簡轉繁楷體，看簡體電子書時可自動以繁體顯示，預設提供「穩定通用版（-T）」，另備「台灣用語版（-TW）」。",
       "warnings": [
-        "KOReader（crengine）推薦使用「穩定通用版（-T）」，各閱讀器排版最穩；「台灣用語版（-TW）」在部分閱讀器或引擎上可能出現疊字錯位。"
+        "最新版 KOReader TW 已修復多字連字排版，「-TW 台灣用語版」與「-T 穩定通用版」皆可穩定顯示；若於原版 KOReader 舊引擎遇到疊字，請改用「穩定通用版（-T）」或 Kindle／Kobo 原廠書櫃。"
       ],
       "variants": {
         "S2T_TW": {
@@ -79,7 +79,8 @@
       "description": "基於源樣明體開發的簡轉繁明體，透過 OpenType 連字自動處理「一簡對多繁」，看簡體書時自動轉繁體顯示。",
       "warnings": [
         "官方僅發行全字重壓縮包（約 27 MB），本外掛下載後只會自動擷取 Medium 單一字重（約 6.7 MB）。",
-        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。"
+        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。",
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
       ],
       "variants": {
         "S2T_TW": {
@@ -122,7 +123,8 @@
       "description": "基於源樣黑體開發的簡轉繁黑體，透過 OpenType 連字自動處理「一簡對多繁」，筆畫俐落清晰。",
       "warnings": [
         "官方僅發行全字重壓縮包（約 21 MB），本外掛下載後只會自動擷取 Medium 單一字重（約 5.0 MB）。",
-        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。"
+        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。",
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
       ],
       "variants": {
         "S2T_TW": {
@@ -209,7 +211,9 @@
       "sha256": "eaf93f7afaa5a315a198ebb4472334a15ab8b2884c4aec9818736593d624a8f1",
       "target_filename": "888Roundhand-Medium.ttf",
       "description": "基於臺灣圓體（TaiwanPearl 2.125）以 OpenCC 1.4.2 s2tw 重建的簡轉繁圓體，自動處理一簡對多繁並保留原詞彙，沉穩耐讀。",
-      "warnings": []
+      "warnings": [
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
+      ]
     },
     {
       "id": "888_cute_regular",
@@ -227,7 +231,9 @@
       "sha256": "510b7ad86b99ad9f70b53e7ee95b29a816deb59e104f6c1e8e22bb74eac2bb9d",
       "target_filename": "888cuteFont-Regular.ttf",
       "description": "基於內海字體（NaikaiFont 1.89 TW）以 OpenCC 1.4.2 s2tw 重建的簡轉繁手寫可愛體，補字齊全、輕鬆好讀。",
-      "warnings": []
+      "warnings": [
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
+      ]
     },
     {
       "id": "888_zen_regular",
@@ -245,7 +251,9 @@
       "sha256": "53c37de5106ae98ffe894d0db8e44e86dc65541c54c2744f0b7b1cde9ab1b5b0",
       "target_filename": "888zen-Regular.ttf",
       "description": "基於苦累蛙圓體（Kurewa Gothic 1.071）搭配 Noto Sans TC 補字並以 OpenCC 1.4.2 s2tw 重建的簡轉繁日系手寫圓黑體。",
-      "warnings": []
+      "warnings": [
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
+      ]
     },
     {
       "id": "888_bopomofo_regular",
@@ -264,7 +272,8 @@
       "target_filename": "888Bopomofo-Regular.ttf",
       "description": "基於注音芫荽（BpmfIansui）搭配 Noto Sans TC 補字與 OpenCC 1.4.2 s2tw 規則的簡轉繁注音字型，看簡體童書也能自動轉繁體加注音。",
       "warnings": [
-        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。"
+        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。",
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
       ]
     },
     {
@@ -283,7 +292,9 @@
       "sha256": "0931da8dae9546656a9326ba5924e7932f46b0eb7b70028e19b93cdda538ecb1",
       "target_filename": "888LXGW-Medium.ttf",
       "description": "基於霞鶩文楷 1.530 以 OpenCC 1.4.2 s2tw 重建的簡轉繁台灣正體文楷，溫潤好讀且自動處理一簡對多繁。",
-      "warnings": []
+      "warnings": [
+        "最新版 KOReader TW 已修復多字連字排版；若於原版 KOReader 舊引擎出現疊字錯位，請更新 KOReader TW 或改用白鷺楷「-T」／原廠書櫃。"
+      ]
     },
     {
       "id": "lxgw_neo_zhisong",
