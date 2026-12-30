@@ -182,6 +182,16 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ```
 </details>
 
+## 🧭 KOReader TW 繁中閱讀外掛家族
+
+| 專案 | 特色 |
+| --- | --- |
+| **[KOReader TW](https://github.com/aminztw/koreader-tw)** | 繁中直排、彩機優化、預載以下四支外掛 |
+| **[開卷文獻庫](https://github.com/aminztw/kaijuan.koplugin)** | 連 Wi-Fi 逛台灣公開書庫與自家 OPDS，一鍵排成離線電子書 |
+| **[隨身辭典](https://github.com/aminztw/pocketdictionary.koplugin)** | 教育部四部辭典、直排萌典、繁簡互通與原生書櫃同步 |
+| **繁中字型管理**（本外掛） | 免費開源正文、簡轉繁、全字庫 Ext-B 與注音字型一鍵安裝 |
+| **[離線注音鍵盤](https://github.com/aminztw/bopomofo.koplugin)** | 17 萬筆詞庫大千注音、低閃爍局部更新與即時繁簡切換 |
+
 ## 🙏 致謝與授權
 
 - 感謝 [`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin)、國家發展委員會（[`CNS 11643 全字庫`](https://data.gov.tw/dataset/5961)，OGDL-TW-1.0）與 KOReader 社群。
@@ -197,3 +207,4 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 - **S2T compatibility**: On [KOReader TW](https://github.com/aminztw/koreader-tw), multi-char Taiwan-terminology (`-TW`) variants render cleanly without overlap; vanilla KOReader users can select the single-char `-T` variant right inside the detail view.
 - **Install**: Extract **[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)** into `plugins/`, restart, and open **Tools → More tools → 繁中字型管理** (pre-installed at **Tools → 繁中字型管理** in [KOReader TW](https://github.com/aminztw/koreader-tw)).
 - **Links**: [Latest release](https://github.com/aminztw/tcfontman.koplugin/releases/latest) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md) · [`fonts.json`](fonts.json) · [AGPL-3.0 License](LICENSE)
+- **Ecosystem**: Part of [KOReader TW](https://github.com/aminztw/koreader-tw) alongside [KaiJuan Library](https://github.com/aminztw/kaijuan.koplugin), [Pocket Dictionary](https://github.com/aminztw/pocketdictionary.koplugin), and [Offline Bopomofo](https://github.com/aminztw/bopomofo.koplugin).
