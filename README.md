@@ -143,7 +143,7 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 
 ## 🙏 致謝與授權
 
-- 感謝 [`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin)、國家發展委員會（[`CNS 11643 全字庫`](https://data.gov.tw/dataset/5961)，OGDL-TW-1.0）與 KOReader 社群；UI 參考自 [`storefront.koplugin`](https://github.com/ultimatejimmy/storefront.koplugin) 與 [`KindleFetch`](https://github.com/justrals/KindleFetch)。
+- 感謝 [`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin)、國家發展委員會（[`CNS 11643 全字庫`](https://data.gov.tw/dataset/5961)，OGDL-TW-1.0）與 KOReader 社群。
 - 外掛採 [`MIT License`](LICENSE)，各字型依原授權發行。紀錄見 [`CHANGELOG.md`](CHANGELOG.md)，架構見 [`DEVELOPMENT.md`](DEVELOPMENT.md)。
 
 ---
