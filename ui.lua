@@ -274,6 +274,7 @@ local FONT_SUMMARIES = {
     bpmf_huninn_regular = "粉圓體附注音，超輕巧可愛童書風。",
     cns_tw_sung = "國發會標準正宋 3.9 萬字，古籍可加裝 Ext-B。",
     cns_tw_kai = "國發會標準正楷 3.9 萬字，古籍可加裝 Ext-B。",
+    genryu_min2_tw_medium = "純繁台灣紙本明體，長篇小說極耐看。",
 }
 
 local STARTER_FONT_IDS = {
@@ -300,6 +301,7 @@ local FONT_BADGES = {
     bpmf_huninn_regular = "親子童書 · 2.5MB 超輕",
     cns_tw_sung = "官方正字 · 可加裝 Ext-B",
     cns_tw_kai = "官方正楷 · 可加裝 Ext-B",
+    genryu_min2_tw_medium = "純繁明體 · 台灣小說首選",
 }
 
 local FONT_RELATIONS = {
@@ -316,8 +318,8 @@ local FONT_RELATIONS = {
         guide = "怎麼挑：純繁體台標硬筆楷體，完全不改寫原書字詞，看台版書最原味；若會看簡體電子書，建議改裝「白鷺楷」或「888LXGW 文楷」。",
     },
     fanwun_ming_medium = {
-        peers = {},
-        guide = "黃金互補：清單中唯一的明體（長篇小說／文學首選）。推薦搭配「白鷺楷」（散文楷書）與「繁媛黑體」（工具書）一起安裝。",
+        peers = { "genryu_min2_tw_medium" },
+        guide = "怎麼挑：清單中主打簡轉繁的明體（簡體長篇小說首選）；若只看台灣繁體書，另可選純繁「源流明體」。\n黃金互補：與「白鷺楷」（散文楷書）、「繁媛黑體」（工具書）搭成明＋楷＋黑鐵三角。",
     },
     fanwun_hak_medium = {
         peers = {},
@@ -356,7 +358,7 @@ local FONT_RELATIONS = {
         guide = "怎麼挑：下載僅 2.5MB 的可愛圓體注音（純繁），讀故事書最輕鬆；課本筆劃選「字嗨注音標楷」；簡繁童書通吃選 888Bopomofo。",
     },
     lxgw_neo_zhisong = {
-        peers = { "fanwun_ming_medium" },
+        peers = { "genryu_min2_tw_medium", "fanwun_ming_medium" },
         guide = "怎麼挑：日本 IPAmj 獨立血統的修長古典宋體（非思源系），紙本鉛字感更濃；若要讀簡體書自動轉繁，請選「繁媛明朝」。",
     },
     chenyu_luoyan_thin = {
@@ -364,12 +366,16 @@ local FONT_RELATIONS = {
         guide = "特色定位：100% 台灣原創鋼筆手寫體，與圓潤可愛的「888cute 可愛體」風格截然不同。電子紙上建議適度開啟字型加粗更清晰。",
     },
     cns_tw_sung = {
-        peers = { "lxgw_neo_zhisong", "fanwun_ming_medium" },
+        peers = { "genryu_min2_tw_medium", "lxgw_neo_zhisong", "fanwun_ming_medium" },
         guide = "怎麼挑：國發會 CNS 11643 官方標準正宋（3.9 萬字＋直排標點表，可加裝 Ext-B 補字包）。偏愛修長古典鉛字選「霞鶩新緻宋＋」；想看簡體書自動轉繁選「繁媛明朝」。",
     },
     cns_tw_kai = {
         peers = { "iansui_regular", "bailukai_medium" },
         guide = "怎麼挑：國發會 CNS 11643 官方標準正楷（3.9 萬字＋直排標點表，可加裝 Ext-B 補字包）。偏好日常硬筆書寫選「芫荽」；想看簡體書自動轉繁選「白鷺楷」。",
+    },
+    genryu_min2_tw_medium = {
+        peers = { "fanwun_ming_medium", "lxgw_neo_zhisong", "cns_tw_sung" },
+        guide = "怎麼挑：台灣標準字形的純繁紙本明體，讀繁體小說最對味。若需簡體書自動轉繁選「繁媛明朝」；偏愛古典修長鉛字選「霞鶩新緻宋＋」；讀古籍需 Ext-B 補字選「全字庫正宋體」。",
     },
 }
 
@@ -391,6 +397,7 @@ local FONT_LINEAGES = {
     bpmf_huninn_regular = "小杉圓體家族（jf open 粉圓＋注音符號）",
     cns_tw_sung = "台灣全字庫正宋（CNS 11643 國發會官方標準字形）",
     cns_tw_kai = "台灣全字庫正楷（CNS 11643 國發會官方標準，字嗨注音標楷母體）",
+    genryu_min2_tw_medium = "思源宋體家族（思源宋體 → ButTaiwan 源流明體 2 TW 版）",
 }
 
 function UI.getFontLineage(font)
@@ -730,7 +737,7 @@ function UI.getBeginnerGuidePages(platform_info)
                 },
                 {
                     title = "只看台灣繁體書？",
-                    body = "回首頁點上方「純繁體」篩選，挑芫荽、新緻宋＋、粉圓或辰宇落雁體即可。",
+                    body = "回首頁點上方「純繁體」篩選，挑源流明體、芫荽、新緻宋＋、粉圓或辰宇落雁體即可。",
                 },
             },
         },
@@ -745,7 +752,7 @@ function UI.getBeginnerGuidePages(platform_info)
                 },
                 {
                     title = "換風格秘訣（血緣家族）",
-                    body = "Klee One：芫荽/白鷺/888文楷｜思源：繁媛明/黑\n獨立：全字庫宋/楷、新緻宋＋、辰宇落雁、cute/zen。",
+                    body = "Klee One：芫荽/白鷺/888文楷｜思源：繁媛明/黑、源流明體\n獨立：全字庫宋/楷、新緻宋＋、辰宇落雁、cute/zen。",
                 },
                 {
                     title = "下載太慢或失敗？",
@@ -764,14 +771,14 @@ function UI.buildBeginnerGuideText(platform_info)
         "• 新手萬用組：繁媛明朝（小說）＋ 白鷺楷（楷書）＋ 繁媛黑體（工具書）",
         "• 輕鬆閱讀組：888Roundhand 圓體 ＋ 888cute 可愛體（散文／輕小說）",
         "• 親子注音組（4 選 1）：字嗨注音標楷（課本）／注音粉圓（2.5MB）／888Bopomofo（簡繁）／注音芫荽（原版）",
-        "• 文藝加映：霞鶩新緻宋＋（古典鉛字紙本味）／辰宇落雁體（詩集手寫）",
+        "• 文藝加映：源流明體（純繁紙本明體）／霞鶩新緻宋＋（古典鉛字紙本味）／辰宇落雁體（詩集手寫）",
         "• 古籍／官方正字組：全字庫正宋體／正楷體（各 3.9 萬字，遇缺字可一鍵加裝 Ext-B 補字包）",
         "",
         "【字型血緣小圖鑑（換風格參考）】",
         "想明顯換一種閱讀氛圍時，跨家族挑字最有感：",
         "• Klee One（教科書楷）：芫荽、白鷺楷、888文楷、注音芫荽、888Bopomofo",
         "• 台灣全字庫（CNS 11643 官方標準）：全字庫正宋體、全字庫正楷體、字嗨注音標楷",
-        "• 思源宋體：繁媛明朝　／　IPA 明朝（非思源）：霞鶩新緻宋＋",
+        "• 思源宋體：繁媛明朝、源流明體　／　IPA 明朝（非思源）：霞鶩新緻宋＋",
         "• 思源黑體：繁媛黑體　／　小杉圓體：粉圓、注音粉圓（888Roundhand 為兩者混血）",
         "• 瀨戶字體：888cute 可愛體　／　紅道字體：888zen 禪體",
         "• 台灣原創鋼筆手寫：辰宇落雁體",

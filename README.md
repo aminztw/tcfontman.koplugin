@@ -2,13 +2,13 @@
 
 # tcfontman.koplugin — 繁中字型管理
 
-連 Wi-Fi 直接下載並管理 17 款免費繁中、簡轉繁與注音字型，跟原廠書櫃共用空間不佔兩份。
+連 Wi-Fi 直接下載並管理 18 款免費繁中、簡轉繁與注音字型，跟原廠書櫃共用空間不佔兩份。
 
 [![Release](https://img.shields.io/github/v/release/aminztw/tcfontman.koplugin?label=Release&style=flat-square&color=2f363d)](https://github.com/aminztw/tcfontman.koplugin/releases/latest)
 [![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android-586069?style=flat-square)](#快速安裝)
 [![License](https://img.shields.io/badge/License-MIT-586069?style=flat-square)](LICENSE)
 
-[⬇️ 下載最新版](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip) · [🚀 快速安裝](#快速安裝) · [⭐ 核心特色](#核心特色) · [📚 17 款字型清單](#fonts) · [❓ 常見問題](#常見問題) · [📝 更新紀錄](CHANGELOG.md) · [🛠️ 開發說明](DEVELOPMENT.md) · [🌐 English](#english)
+[⬇️ 下載最新版](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip) · [🚀 快速安裝](#快速安裝) · [⭐ 核心特色](#核心特色) · [📚 18 款字型清單](#fonts) · [❓ 常見問題](#常見問題) · [📝 更新紀錄](CHANGELOG.md) · [🛠️ 開發說明](DEVELOPMENT.md) · [🌐 English](#english)
 
 </div>
 
@@ -51,18 +51,18 @@
 | 閱讀需求 | 建議安裝 | 說明 |
 | --- | --- | --- |
 | **一般閱讀（點「`★精選`」）** | **繁媛明朝**＋**白鷺楷**＋**繁媛黑體** | 三款皆支援簡轉繁，涵蓋多數書種。 |
-| **只看繁體書** | **芫荽**＋**霞鶩新緻宋＋**＋**jf open 粉圓** | 保留原書繁中用詞與字形。 |
+| **只看繁體書** | **源流明體**＋**芫荽**＋**霞鶩新緻宋＋**＋**jf open 粉圓** | 保留原書繁中用詞與台灣標準字形。 |
 | **散文、詩集或輕小說** | **辰宇落雁體**、**888LXGW 文楷**、**888cute**、**888zen** | 輕鬆手寫與文楷風格。 |
 | **古籍／官方標準正字** | **全字庫正宋體**、**全字庫正楷體**（可加裝 Ext-B） | 各 3.9 萬字含直排標點表，讀古籍／佛典再加裝 Ext-B 補字包。 |
 | **親子共讀（附注音）** | **字嗨注音標楷**、**注音粉圓**、**888Bopomofo 注音**、**注音芫荽** | 課本楷體、輕量圓體與簡轉繁注音。 |
 
 <a id="fonts"></a>
-## 📚 收錄的 17 款免費字型
+## 📚 收錄的 18 款免費字型
 
 全部採用免費開源或政府開放資料授權（SIL OFL 1.1／IPA Font License 1.0／OGDL-TW-1.0），完整欄位見 [`fonts.json`](fonts.json)。
 
 <details>
-<summary><b>展開查看全部 17 款字型清單與大小</b></summary>
+<summary><b>展開查看全部 18 款字型清單與大小</b></summary>
 
 ### 1. 簡轉繁（7 款正文／手寫＋下方 1 款注音，共 8 款）
 
@@ -76,10 +76,11 @@
 | **888cute 可愛體（Regular）** | 輕鬆手寫風格，適合散文與輕小說 | 8.2 MB | [`fonts-TW`](https://github.com/tbdavid2019/fonts-TW) |
 | **888zen 禪體（Regular）** | 帶手寫筆意的日系圓黑體 | 8.1 MB | [`fonts-TW`](https://github.com/tbdavid2019/fonts-TW) |
 
-### 2. 純繁體（6 款）
+### 2. 純繁體（7 款）
 
 | 字型名稱 | 風格與適用情境 | 約略大小 | 官方來源 |
 | --- | --- | --- | --- |
+| **源流明體（Medium）** | 台灣標準字形紙本明體，長篇繁體小說首選（含直排標點表） | 15.6 MB | [`genryu-font`](https://github.com/ButTaiwan/genryu-font) |
 | **芫荽（Regular）** | 台灣硬筆楷體，常用與台客語用字齊全 | 約 9.0 MB（下載 4.6 MB） | [`iansui`](https://github.com/ButTaiwan/iansui) |
 | **霞鶩新緻宋＋（Plus）** | 古典修長的鉛字宋體 | 12.2 MB | [`LxgwNeoZhiSong`](https://github.com/lxgw/LxgwNeoZhiSong) |
 | **jf open 粉圓（v2.1）** | 台灣圓體，檔案小、筆劃乾淨 | 4.7 MB | [`open-huninn-font`](https://github.com/justfont/open-huninn-font) |
@@ -151,7 +152,7 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 <a id="english"></a>
 ## 🌐 English
 
-**tcfontman.koplugin** downloads and manages 17 free open-source Traditional Chinese, S2T, and Bopomofo fonts over Wi-Fi on Kindle, Kobo, and Android—including CNS 11643 TW-Sung / TW-Kai with optional Ext-B fallback packs—sharing native font folders to save space, with integrity checks and in-app previews.
+**tcfontman.koplugin** downloads and manages 18 free open-source Traditional Chinese, S2T, and Bopomofo fonts over Wi-Fi on Kindle, Kobo, and Android—including GenRyuMin 2 TW and CNS 11643 TW-Sung / TW-Kai with optional Ext-B fallback packs—sharing native font folders to save space, with integrity checks and in-app previews.
 
 - **Install**: Extract **[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)** into `plugins/`, restart, and open **Tools → More tools → 繁中字型管理** (pre-installed at **Tools → 繁中字型管理** in [KOReader TW](https://github.com/aminztw/koreader-tw)).
 - **Links**: [Latest release](https://github.com/aminztw/tcfontman.koplugin/releases/latest) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md) · [`fonts.json`](fonts.json) · [MIT License](LICENSE)

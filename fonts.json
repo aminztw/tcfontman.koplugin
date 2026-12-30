@@ -424,6 +424,23 @@
         "target_filename": "TW-Kai-Ext-B.ttf",
         "family_name": "TW-Kai-Ext-B"
       }
+    },
+    {
+      "id": "genryu_min2_tw_medium",
+      "name": "源流明體（Medium）",
+      "category": "明體",
+      "repo": "ButTaiwan/genryu-font",
+      "homepage": "https://github.com/ButTaiwan/genryu-font",
+      "license": "SIL OFL 1.1",
+      "version": "v2.100",
+      "format": "otf",
+      "url": "https://raw.githubusercontent.com/ButTaiwan/genryu-font/v2.100/otf/TW/GenRyuMin2TW-M.otf",
+      "download_size": 16404408,
+      "installed_size": 16404408,
+      "sha256": "0b973e3b84b973ec280c9545cc3e70df3af771019a0911b071001fd0d3f054aa",
+      "target_filename": "GenRyuMin2TW-M.otf",
+      "description": "基於思源宋體再造的台灣教育部標準字形純繁明體（v2 TW 版），筆畫帶優雅喇叭口與紙本書卷氣，Medium 字重在電子紙清晰紮實，含完整直排 vert 標點表。",
+      "warnings": []
     }
   ]
 }

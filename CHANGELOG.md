@@ -2,6 +2,12 @@
 
 本專案的版本變更紀錄會整理於此檔案。
 
+## [1.2.3] - 2026-12-30
+
+### 新增
+- **新增「源流明體（`GenRyuMin 2 TW・Medium`，`v2.100`）」**（15.6 MB 單檔 `.otf`，`SIL OFL 1.1`，來源 `ButTaiwan/genryu-font`）：補齊純繁體台灣教育部標準字形紙本明體缺口（含直排 `vert` 標點表），清單共 **18 款**（剛好 6 整頁）。
+- **選字與文件同步**：補上 `FONT_SUMMARIES`、`FONT_BADGES`、`FONT_RELATIONS`、`FONT_LINEAGES` 與明／宋體互比建議，更新內建 4 頁指南、`README.md` 與單元測試。
+
 ## [1.2.2] - 2026-12-30
 
 ### 優化

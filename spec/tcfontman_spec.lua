@@ -425,6 +425,21 @@ describe("tcfontman.koplugin core", function()
             end
         end
         assert.is_true(checked >= 15)
+        assert.equals(18, #data.fonts)
+        local UI = dofile("ui.lua")
+        local found_genryu = nil
+        for _, font in ipairs(data.fonts) do
+            if font.id == "genryu_min2_tw_medium" then
+                found_genryu = font
+                break
+            end
+        end
+        assert.is_not_nil(found_genryu)
+        assert.equals("otf", found_genryu.format)
+        assert.is_not_nil(UI.getFontSummary(found_genryu))
+        assert.is_not_nil(UI.getFontBadge(found_genryu))
+        assert.is_not_nil(UI.getFontRelationText(found_genryu))
+        assert.is_not_nil(UI.getFontLineage(found_genryu))
     end)
 
     it("detects Kindle/Kobo/Android platform profiles and formats progress states cleanly", function()
@@ -768,7 +783,7 @@ describe("tcfontman.koplugin core", function()
         }
 
         local fake_fonts = {}
-        for i = 1, 17 do
+        for i = 1, 18 do
             table.insert(fake_fonts, {
                 id = (i == 1) and "cns_tw_sung" or ("f" .. i),
                 name = "字型 " .. i,
