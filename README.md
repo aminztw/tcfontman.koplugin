@@ -14,9 +14,11 @@
 
 ---
 
-| <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/home.png" width="240" alt="主畫面大字卡片" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/detail.png" width="240" alt="詳情頁即時試讀預覽" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/guide.png" width="240" alt="使用指南" /> |
-| :---: | :---: | :---: |
-| **主畫面卡片**<br />大字卡片，6 吋螢幕一頁 3 張 | **詳情頁即時試讀**<br />裝完當場預覽（圖為注音芫荽） | **使用指南**<br />內建 4 頁圖解操作指引 |
+| <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/home.png" width="240" alt="主畫面大字卡片" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/detail.png" width="240" alt="詳情頁即時試讀預覽" /> |
+| :---: | :---: |
+| **主畫面卡片**<br />大字卡片，6 吋螢幕一頁 3 張 | **詳情頁即時試讀**<br />裝完當場預覽（圖為白鷺楷簡轉繁） |
+| <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/cns_extb.png" width="240" alt="全字庫正楷體與 Ext-B 補字包詳情頁" /> | <img src="https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/assets/screenshots/guide.png" width="240" alt="使用指南" /> |
+| **全字庫與 Ext-B 補字包**<br />CNS 11643 正楷預覽與一鍵補字 | **使用指南**<br />內建 4 頁圖解操作指引 |
 
 <a id="核心特色"></a>
 ## ⭐ 核心特色
