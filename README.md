@@ -10,7 +10,7 @@
 
 [![Release](https://img.shields.io/github/v/release/aminztw/tcfontman.koplugin?label=Release&style=flat-square&color=2f363d)](https://github.com/aminztw/tcfontman.koplugin/releases/latest)
 [![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android-586069?style=flat-square)](#快速安裝)
-[![License](https://img.shields.io/badge/License-MIT-586069?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-586069?style=flat-square)](LICENSE)
 
 [⬇️ 下載最新版](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip) · [🚀 快速安裝](#快速安裝) · [🧭 選字指南](#quick-pick) · [📚 收錄字型](#fonts) · [❓ 常見問題](#常見問題) · [📝 更新紀錄](CHANGELOG.md) · [🛠️ 開發說明](DEVELOPMENT.md) · [🌐 English](#english)
 
@@ -185,7 +185,7 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 ## 🙏 致謝與授權
 
 - 感謝 [`huthief`](https://github.com/huthief/BailuKai)、[`ButTaiwan`](https://github.com/ButTaiwan/iansui)、[`ayaka14732`](https://github.com/ayaka14732/FanWunMing)、[`justfont`](https://github.com/justfont/open-huninn-font)、[`tbdavid2019`](https://github.com/tbdavid2019/fonts-TW)、[`lxgw`](https://github.com/lxgw/LxgwNeoZhiSong)、[`Chenyu-otf`](https://github.com/Chenyu-otf/chenyuluoyan_thin)、國家發展委員會（[`CNS 11643 全字庫`](https://data.gov.tw/dataset/5961)，OGDL-TW-1.0）與 KOReader 社群。
-- 外掛採 [`MIT License`](LICENSE)，各字型依原授權發行。紀錄見 [`CHANGELOG.md`](CHANGELOG.md)，架構見 [`DEVELOPMENT.md`](DEVELOPMENT.md)。
+- 外掛程式碼採 **GNU AGPLv3** 授權（[`LICENSE`](LICENSE)），各字型依其原始開源／開放資料授權發行。紀錄見 [`CHANGELOG.md`](CHANGELOG.md)，架構見 [`DEVELOPMENT.md`](DEVELOPMENT.md)。
 
 ---
 
@@ -196,4 +196,4 @@ https://raw.githubusercontent.com/aminztw/tcfontman.koplugin/main/fonts.json
 
 - **S2T compatibility**: On [KOReader TW](https://github.com/aminztw/koreader-tw), multi-char Taiwan-terminology (`-TW`) variants render cleanly without overlap; vanilla KOReader users can select the single-char `-T` variant right inside the detail view.
 - **Install**: Extract **[tcfontman.koplugin.zip](https://github.com/aminztw/tcfontman.koplugin/releases/latest/download/tcfontman.koplugin.zip)** into `plugins/`, restart, and open **Tools → More tools → 繁中字型管理** (pre-installed at **Tools → 繁中字型管理** in [KOReader TW](https://github.com/aminztw/koreader-tw)).
-- **Links**: [Latest release](https://github.com/aminztw/tcfontman.koplugin/releases/latest) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md) · [`fonts.json`](fonts.json) · [MIT License](LICENSE)
+- **Links**: [Latest release](https://github.com/aminztw/tcfontman.koplugin/releases/latest) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md) · [`fonts.json`](fonts.json) · [AGPL-3.0 License](LICENSE)

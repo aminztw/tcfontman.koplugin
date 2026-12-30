@@ -72,7 +72,7 @@ tcfontman.koplugin/
 ├── main.lua         # KOReader 單一主選單入口與安裝／設定互動流程
 ├── CHANGELOG.md     # 版本更新紀錄
 ├── DEVELOPMENT.md   # 本開發與進階說明文件
-├── LICENSE          # MIT 開源授權條款
+├── LICENSE          # GNU AGPLv3 開源授權條款
 └── README.md        # 面向一般使用者的介紹與安裝說明
 ```
 
