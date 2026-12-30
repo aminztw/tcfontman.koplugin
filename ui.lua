@@ -272,6 +272,8 @@ local FONT_SUMMARIES = {
     chenyu_luoyan_thin = "台灣原創鋼筆手寫，詩集散文推薦。",
     bpmf_zihikai_std = "教育部標楷體附注音，最像國小課本。",
     bpmf_huninn_regular = "粉圓體附注音，超輕巧可愛童書風。",
+    cns_tw_sung = "國發會標準正宋 3.9 萬字，古籍可加裝 Ext-B。",
+    cns_tw_kai = "國發會標準正楷 3.9 萬字，古籍可加裝 Ext-B。",
 }
 
 local STARTER_FONT_IDS = {
@@ -296,6 +298,8 @@ local FONT_BADGES = {
     chenyu_luoyan_thin = "原創手寫 · 詩集散文",
     bpmf_zihikai_std = "親子認字 · 課本標楷",
     bpmf_huninn_regular = "親子童書 · 2.5MB 超輕",
+    cns_tw_sung = "官方正字 · 可加裝 Ext-B",
+    cns_tw_kai = "官方正楷 · 可加裝 Ext-B",
 }
 
 local FONT_RELATIONS = {
@@ -359,6 +363,14 @@ local FONT_RELATIONS = {
         peers = {},
         guide = "特色定位：100% 台灣原創鋼筆手寫體，與圓潤可愛的「888cute 可愛體」風格截然不同。電子紙上建議適度開啟字型加粗更清晰。",
     },
+    cns_tw_sung = {
+        peers = { "lxgw_neo_zhisong", "fanwun_ming_medium" },
+        guide = "怎麼挑：國發會 CNS 11643 官方標準正宋（3.9 萬字＋直排標點表，可加裝 Ext-B 補字包）。偏愛修長古典鉛字選「霞鶩新緻宋＋」；想看簡體書自動轉繁選「繁媛明朝」。",
+    },
+    cns_tw_kai = {
+        peers = { "iansui_regular", "bailukai_medium" },
+        guide = "怎麼挑：國發會 CNS 11643 官方標準正楷（3.9 萬字＋直排標點表，可加裝 Ext-B 補字包）。偏好日常硬筆書寫選「芫荽」；想看簡體書自動轉繁選「白鷺楷」。",
+    },
 }
 
 local FONT_LINEAGES = {
@@ -377,6 +389,8 @@ local FONT_LINEAGES = {
     chenyu_luoyan_thin = "100% 台灣原創鋼筆手寫（完全獨立血統）",
     bpmf_zihikai_std = "台灣全字庫正楷（獨立血統，最貼近國小課本標楷）",
     bpmf_huninn_regular = "小杉圓體家族（jf open 粉圓＋注音符號）",
+    cns_tw_sung = "台灣全字庫正宋（CNS 11643 國發會官方標準字形）",
+    cns_tw_kai = "台灣全字庫正楷（CNS 11643 國發會官方標準，字嗨注音標楷母體）",
 }
 
 function UI.getFontLineage(font)
@@ -692,8 +706,8 @@ function UI.getBeginnerGuidePages(platform_info)
                     body = "繁媛明朝（小說）＋ 白鷺楷（散文）＋ 繁媛黑體（工具書）。明／楷／黑三款互補！",
                 },
                 {
-                    title = "輕鬆與文藝加映",
-                    body = "輕鬆讀：888Roundhand 圓體＋888cute。\n古典味：霞鶩新緻宋＋｜手寫詩集：辰宇落雁體。",
+                    title = "輕鬆、文藝與古籍正字",
+                    body = "輕鬆：888Roundhand＋888cute｜古典：新緻宋＋\n古籍／正字：全字庫正宋／正楷＋Ext-B 補字包。",
                 },
                 {
                     title = "親子注音組（4 選 1）",
@@ -731,7 +745,7 @@ function UI.getBeginnerGuidePages(platform_info)
                 },
                 {
                     title = "換風格秘訣（血緣家族）",
-                    body = "Klee One：芫荽/白鷺/888文楷｜思源：繁媛明/黑\n獨立血統：新緻宋＋、辰宇落雁、888cute、888zen、標楷。",
+                    body = "Klee One：芫荽/白鷺/888文楷｜思源：繁媛明/黑\n獨立：全字庫宋/楷、新緻宋＋、辰宇落雁、cute/zen。",
                 },
                 {
                     title = "下載太慢或失敗？",
@@ -751,11 +765,12 @@ function UI.buildBeginnerGuideText(platform_info)
         "• 輕鬆閱讀組：888Roundhand 圓體 ＋ 888cute 可愛體（散文／輕小說）",
         "• 親子注音組（4 選 1）：字嗨注音標楷（課本）／注音粉圓（2.5MB）／888Bopomofo（簡繁）／注音芫荽（原版）",
         "• 文藝加映：霞鶩新緻宋＋（古典鉛字紙本味）／辰宇落雁體（詩集手寫）",
+        "• 古籍／官方正字組：全字庫正宋體／正楷體（各 3.9 萬字，遇缺字可一鍵加裝 Ext-B 補字包）",
         "",
         "【字型血緣小圖鑑（換風格參考）】",
         "想明顯換一種閱讀氛圍時，跨家族挑字最有感：",
         "• Klee One（教科書楷）：芫荽、白鷺楷、888文楷、注音芫荽、888Bopomofo",
-        "• 台灣全字庫正楷（課本標楷）：字嗨注音標楷",
+        "• 台灣全字庫（CNS 11643 官方標準）：全字庫正宋體、全字庫正楷體、字嗨注音標楷",
         "• 思源宋體：繁媛明朝　／　IPA 明朝（非思源）：霞鶩新緻宋＋",
         "• 思源黑體：繁媛黑體　／　小杉圓體：粉圓、注音粉圓（888Roundhand 為兩者混血）",
         "• 瀨戶字體：888cute 可愛體　／　紅道字體：888zen 禪體",
@@ -778,7 +793,7 @@ function UI.buildBeginnerGuideText(platform_info)
         "可點主畫面右上角「設定」→「下載加速鏡像設定」，填入可信任的 HTTPS GitHub 鏡像網址。所有字型都會強制校驗 SHA-256，確保檔案完整且未被竄改。",
         "",
         "【小知識】",
-        "所有字型皆為免費開源（SIL OFL 1.1），外掛直接從官方 GitHub 下載單一 .ttf / .otf 字型，不佔用多餘空間，也絕不修改字型檔案。",
+        "所有字型皆為免費授權（SIL OFL 1.1／IPA Font License 1.0／政府資料開放授權 OGDL-TW-1.0），外掛直接從官方來源下載單一 .ttf / .otf 字型，不佔用多餘空間，也絕不修改字型檔案。",
     }, "\n")
 end
 
@@ -804,6 +819,8 @@ local function loadUiDeps()
     local HorizontalGroup = require("ui/widget/horizontalgroup")
     local HorizontalSpan = require("ui/widget/horizontalspan")
     local ok_icon, IconWidget = pcall(require, "ui/widget/iconwidget")
+    local ok_in, InputDialog = pcall(require, "ui/widget/inputdialog")
+    local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
     local InputContainer = require("ui/widget/container/inputcontainer")
     local LeftContainer = require("ui/widget/container/leftcontainer")
     local LineWidget = require("ui/widget/linewidget")
@@ -844,6 +861,8 @@ local function loadUiDeps()
         HorizontalGroup = HorizontalGroup,
         HorizontalSpan = HorizontalSpan,
         IconWidget = ok_icon and IconWidget or nil,
+        InputDialog = ok_in and InputDialog or nil,
+        InfoMessage = ok_info and InfoMessage or nil,
         InputContainer = InputContainer,
         LeftContainer = LeftContainer,
         LineWidget = LineWidget,
@@ -1118,6 +1137,16 @@ local function buildFontCardClass(deps)
             alignment = "left",
         }
         local status_text = formatCardStatusLine(self.font, self.status, self.record, self.catalog)
+        if self.font
+            and self.font.fallback_pack
+            and self.plugin
+            and type(self.plugin.getFallbackPackStatus) == "function"
+        then
+            local fb_status = self.plugin:getFallbackPackStatus(self.font)
+            if fb_status and fb_status.active then
+                status_text = status_text .. " · ✓Ext-B"
+            end
+        end
         local status_widget = deps.TextWidget:new{
             text = status_text,
             face = deps.getFace(17, self.status == "update_available" or self.status == "missing_file"),
@@ -1346,23 +1375,12 @@ local function buildHomeViewClass(deps, FontCard)
             }
         end
         local title_max_w = math.max(sc(120), content_w - hdr_btns_w - sc(10))
-        local mode = self.plugin:getInstallMode()
-        local title_col = deps.VerticalGroup:new{
-            align = "left",
-            deps.TextWidget:new{
-                text = "繁中字型管理",
-                face = deps.getFace(24, true),
-                bold = true,
-                fgcolor = deps.Blitbuffer.COLOR_BLACK,
-                max_width = title_max_w,
-            },
-            deps.VerticalSpan:new{ width = sc(2) },
-            deps.TextWidget:new{
-                text = UI.formatModeSummary(mode, self.plugin.platform_info),
-                face = deps.getFace(17, false),
-                fgcolor = deps.Blitbuffer.COLOR_BLACK,
-                max_width = title_max_w,
-            },
+        local title_col = deps.TextWidget:new{
+            text = "繁中字型管理",
+            face = deps.getFace(24, true),
+            bold = true,
+            fgcolor = deps.Blitbuffer.COLOR_BLACK,
+            max_width = title_max_w,
         }
         local header_row = deps.HorizontalGroup:new{
             align = "center",
@@ -1587,6 +1605,7 @@ local function buildHomeViewClass(deps, FontCard)
                     status = status,
                     record = record,
                     catalog = self.plugin.catalog,
+                    plugin = self.plugin,
                     width = content_w,
                     show_parent = self,
                     on_open_detail = function(f)
@@ -1627,14 +1646,146 @@ local function buildHomeViewClass(deps, FontCard)
                 self:onNextPage()
             end,
         })
-        local page_label = deps.CenterContainer:new{
-            dimen = deps.Geom:new{ w = page_info_w, h = sc(42) },
-            deps.TextWidget:new{
+        local page_inner
+        if self.total_pages > 2 then
+            page_inner = createButton(deps, {
+                text = string.format("第 %d / %d 頁 ▾", self.page, self.total_pages),
+                width = math.min(page_info_w, sc(180)),
+                height = sc(42),
+                text_font_size = 18,
+                min_font_size = 14,
+                bold = true,
+                bordersize = 0,
+                tone = "chip",
+                show_parent = self,
+                callback = function()
+                    local cur = self.page
+                    local total = self.total_pages
+                    local dlg
+                    local rows = {}
+                    local r1 = {}
+                    if cur > 1 then
+                        table.insert(r1, {
+                            text = "第 1 頁（首頁）",
+                            callback = function()
+                                deps.UIManager:close(dlg)
+                                self.page = 1
+                                self:refresh()
+                            end,
+                        })
+                    end
+                    if cur < total then
+                        table.insert(r1, {
+                            text = string.format("第 %d 頁（末頁）", total),
+                            callback = function()
+                                deps.UIManager:close(dlg)
+                                self.page = total
+                                self:refresh()
+                            end,
+                        })
+                    end
+                    if #r1 > 0 then
+                        table.insert(rows, r1)
+                    end
+                    local r2 = {}
+                    if cur > 1 then
+                        local back = math.max(1, cur - 2)
+                        table.insert(r2, {
+                            text = string.format("往前 2 頁（第 %d 頁）", back),
+                            callback = function()
+                                deps.UIManager:close(dlg)
+                                self.page = back
+                                self:refresh()
+                            end,
+                        })
+                    end
+                    if cur < total then
+                        local fwd = math.min(total, cur + 2)
+                        table.insert(r2, {
+                            text = string.format("往後 2 頁（第 %d 頁）", fwd),
+                            callback = function()
+                                deps.UIManager:close(dlg)
+                                self.page = fwd
+                                self:refresh()
+                            end,
+                        })
+                    end
+                    if #r2 > 0 then
+                        table.insert(rows, r2)
+                    end
+                    local r3 = {}
+                    if deps.InputDialog then
+                        table.insert(r3, {
+                            text = "輸入指定頁碼…",
+                            callback = function()
+                                deps.UIManager:close(dlg)
+                                local in_dlg
+                                in_dlg = deps.InputDialog:new{
+                                    title = string.format("跳至頁碼（1 – %d）", total),
+                                    input = tostring(cur),
+                                    input_type = "number",
+                                    buttons = {
+                                        {
+                                            {
+                                                text = "取消",
+                                                callback = function()
+                                                    deps.UIManager:close(in_dlg)
+                                                end,
+                                            },
+                                            {
+                                                text = "前往",
+                                                is_enter_default = true,
+                                                callback = function()
+                                                    local raw = tostring(in_dlg:getInputText() or "")
+                                                    local n = tonumber(raw:match("^%s*(%d+)%s*$"))
+                                                    if n and n >= 1 and n <= total then
+                                                        deps.UIManager:close(in_dlg)
+                                                        self.page = n
+                                                        self:refresh()
+                                                    elseif deps.InfoMessage then
+                                                        deps.UIManager:show(deps.InfoMessage:new{
+                                                            text = string.format("請輸入 1 到 %d 之間的頁碼。", total),
+                                                            timeout = 2,
+                                                        })
+                                                    end
+                                                end,
+                                            },
+                                        },
+                                    },
+                                }
+                                deps.UIManager:show(in_dlg)
+                                if type(in_dlg.onShowKeyboard) == "function" then
+                                    in_dlg:onShowKeyboard()
+                                end
+                            end,
+                        })
+                    end
+                    table.insert(r3, {
+                        text = "取消",
+                        callback = function()
+                            deps.UIManager:close(dlg)
+                        end,
+                    })
+                    table.insert(rows, r3)
+                    dlg = deps.ButtonDialog:new{
+                        title = string.format("快速跳頁（目前第 %d / %d 頁）", cur, total),
+                        title_align = "left",
+                        buttons = rows,
+                    }
+                    deps.UIManager:show(dlg)
+                end,
+            })
+        else
+            page_inner = deps.TextWidget:new{
                 text = string.format("第 %d / %d 頁", self.page, self.total_pages),
                 face = deps.getFace(19, true),
                 bold = true,
                 fgcolor = deps.Blitbuffer.COLOR_BLACK,
-            },
+            }
+        end
+        local page_label = deps.CenterContainer:new{
+            dimen = deps.Geom:new{ w = page_info_w, h = sc(42) },
+            page_inner,
         }
         local footer = deps.VerticalGroup:new{
             align = "center",
@@ -2012,6 +2163,13 @@ local function buildFontDetailViewClass(deps)
                 "偵測到既有檔案：" .. tostring(record.filepath)
                     .. (record.size and ("（" .. UI.formatBytes(record.size) .. "）") or "")
                     .. "\n你可以直接「納入管理（不重下）」，或重新下載新版並覆蓋。"
+            )
+        end
+        if self.font and self.font.fallback_pack then
+            table.insert(
+                desc_parts,
+                "古籍罕字補字包（Ext-B）：主檔已收錄 3.9 萬常用與罕用字；"
+                    .. "讀古籍、佛典遇缺字時，可點下方按鈕一鍵加裝 Ext-B，自動註冊為 KOReader 備援字型。"
             )
         end
         if type(self.font.warnings) == "table" then
@@ -2711,101 +2869,347 @@ function UI.showBeginnerGuide(platform_info)
     return viewer
 end
 
+local function buildSettingsViewClass(deps)
+    local SettingsView = deps.FocusManager:extend{
+        covers_fullscreen = true,
+        plugin = nil,
+        on_changed = nil,
+    }
+
+    function SettingsView:init()
+        local sw = deps.Device.screen:getWidth()
+        local sh = deps.Device.screen:getHeight()
+        self.dimen = deps.Geom:new{ w = sw, h = sh }
+        self.key_events = {
+            Close = { { "Back" }, { "Escape" } },
+        }
+        self:buildLayout()
+    end
+
+    function SettingsView:refresh()
+        self:buildLayout()
+        deps.UIManager:setDirty(self, "ui")
+    end
+
+    function SettingsView:notifyChanged()
+        self:refresh()
+        if type(self.on_changed) == "function" then
+            self.on_changed()
+        end
+    end
+
+    function SettingsView:onClose()
+        deps.UIManager:close(self)
+        return true
+    end
+
+    function SettingsView:onShow()
+        deps.UIManager:setDirty(self, "ui")
+        return true
+    end
+
+    function SettingsView:onCloseWidget()
+        deps.UIManager:setDirty(nil, "ui")
+    end
+
+    function SettingsView:buildLayout()
+        local sc = deps.sc
+        local sw = deps.Device.screen:getWidth()
+        local sh = deps.Device.screen:getHeight()
+        local theme = UI.getTheme(deps)
+        self.dimen = deps.Geom:new{ w = sw, h = sh }
+
+        local side_pad = sc(16)
+        local content_w = sw - (side_pad * 2)
+        local card_pad = sc(14)
+        local card_inner_w = math.max(sc(160), content_w - (card_pad * 2) - sc(2))
+
+        local back_w = sc(92)
+        local title_w = math.max(sc(100), content_w - back_w - sc(10))
+        local back_btn = createButton(deps, {
+            text = "← 返回",
+            width = back_w,
+            height = sc(40),
+            text_font_size = 18,
+            min_font_size = 15,
+            padding_h = sc(4),
+            show_parent = self,
+            callback = function()
+                self:onClose()
+            end,
+        })
+        local title_lbl = deps.TextWidget:new{
+            text = "設定與進階工具",
+            face = deps.getFace(22, true),
+            bold = true,
+            fgcolor = deps.Blitbuffer.COLOR_BLACK,
+            max_width = title_w,
+        }
+        local hdr_h = math.max(back_btn:getSize().h, title_lbl:getSize().h)
+        local header_block = deps.VerticalGroup:new{
+            align = "center",
+            deps.VerticalSpan:new{ width = sc(6) },
+            deps.HorizontalGroup:new{
+                align = "center",
+                deps.LeftContainer:new{
+                    dimen = deps.Geom:new{ w = back_w, h = hdr_h },
+                    back_btn,
+                },
+                deps.HorizontalSpan:new{ width = sc(10) },
+                deps.LeftContainer:new{
+                    dimen = deps.Geom:new{ w = title_w, h = hdr_h },
+                    title_lbl,
+                },
+            },
+            deps.VerticalSpan:new{ width = sc(6) },
+            createHeaderRule(deps, content_w),
+        }
+
+        local function makeCard(title_text, body_children)
+            local col = {
+                align = "left",
+                deps.TextWidget:new{
+                    text = title_text,
+                    face = deps.getFace(19, true),
+                    bold = true,
+                    fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                    max_width = card_inner_w,
+                },
+                deps.VerticalSpan:new{ width = sc(8) },
+            }
+            for __, child in ipairs(body_children) do
+                table.insert(col, child)
+            end
+            return deps.FrameContainer:new{
+                width = content_w,
+                padding = card_pad,
+                bordersize = sc(1),
+                color = theme.border,
+                background = deps.Blitbuffer.COLOR_WHITE,
+                radius = sc(10),
+                deps.VerticalGroup:new(col),
+            }
+        end
+
+        local function makeRow(label_text, sub_text, btn_text, cb)
+            local btn_w = sc(86)
+            local gap = sc(10)
+            local left_w = math.max(sc(100), card_inner_w - btn_w - gap)
+            local btn = createButton(deps, {
+                text = btn_text,
+                width = btn_w,
+                height = sc(38),
+                text_font_size = 17,
+                min_font_size = 14,
+                padding_h = sc(6),
+                tone = "chip",
+                show_parent = self,
+                callback = cb,
+            })
+            local left_col = deps.VerticalGroup:new{
+                align = "left",
+                deps.TextWidget:new{
+                    text = label_text,
+                    face = deps.getFace(18, false),
+                    fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                    max_width = left_w,
+                },
+                deps.VerticalSpan:new{ width = sc(2) },
+                deps.TextWidget:new{
+                    text = sub_text,
+                    face = deps.getFace(15, false),
+                    fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                    max_width = left_w,
+                },
+            }
+            return deps.HorizontalGroup:new{
+                align = "center",
+                deps.LeftContainer:new{
+                    dimen = deps.Geom:new{ w = left_w, h = left_col:getSize().h },
+                    left_col,
+                },
+                deps.HorizontalSpan:new{ width = gap },
+                deps.RightContainer:new{
+                    dimen = deps.Geom:new{ w = btn_w, h = btn:getSize().h },
+                    btn,
+                },
+            }
+        end
+
+        local mode = self.plugin:getInstallMode()
+        local mode_summary = UI.formatModeSummary(mode, self.plugin.platform_info)
+        local mirror_label = self.plugin:getMirrorSummaryLabel()
+        local catalog_source = self.plugin:getCatalogSourceLabel()
+        local refresh_all = function()
+            self:notifyChanged()
+        end
+
+        -- Card 1: 安裝與外觀
+        local install_items = {
+            makeRow("安裝位置", mode_summary, "切換", function()
+                self.plugin:openInstallModePicker(refresh_all)
+            end),
+        }
+        local dev = deps.Device
+        local has_color_cap = dev
+            and (
+                (dev.screen and type(dev.screen.isColorEnabled) == "function"
+                    and dev.screen:isColorEnabled() == true)
+                or (type(dev.hasColorScreen) == "function" and dev:hasColorScreen() == true)
+            )
+        if has_color_cap then
+            local gs = _G.G_reader_settings
+            local is_bw = gs and type(gs.readSetting) == "function" and gs:readSetting(UI.SETTING_COLOR_UI) == "bw"
+            local pill_gap = sc(8)
+            local half_w = math.floor((card_inner_w - pill_gap) / 2)
+            table.insert(install_items, deps.VerticalSpan:new{ width = sc(10) })
+            table.insert(install_items, deps.LineWidget:new{
+                dimen = deps.Geom:new{ w = card_inner_w, h = sc(1) },
+                background = theme.divider,
+            })
+            table.insert(install_items, deps.VerticalSpan:new{ width = sc(10) })
+            table.insert(install_items, deps.TextWidget:new{
+                text = "彩色介面主題",
+                face = deps.getFace(18, false),
+                fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                max_width = card_inner_w,
+            })
+            table.insert(install_items, deps.VerticalSpan:new{ width = sc(2) })
+            table.insert(install_items, deps.TextWidget:new{
+                text = "彩機柔和彩墨；黑白機維持高對比",
+                face = deps.getFace(15, false),
+                fgcolor = deps.Blitbuffer.COLOR_BLACK,
+                max_width = card_inner_w,
+            })
+            table.insert(install_items, deps.VerticalSpan:new{ width = sc(8) })
+            table.insert(install_items, deps.HorizontalGroup:new{
+                align = "center",
+                createButton(deps, {
+                    text = (not is_bw) and "✓ 自動彩墨" or "自動彩墨",
+                    width = half_w,
+                    height = sc(38),
+                    text_font_size = 16,
+                    min_font_size = 14,
+                    bold = not is_bw,
+                    radius = sc(16),
+                    primary = not is_bw,
+                    tone = is_bw and "chip" or nil,
+                    show_parent = self,
+                    callback = function()
+                        if gs and type(gs.saveSetting) == "function" then
+                            gs:saveSetting(UI.SETTING_COLOR_UI, "auto")
+                        end
+                        self:notifyChanged()
+                    end,
+                }),
+                deps.HorizontalSpan:new{ width = pill_gap },
+                createButton(deps, {
+                    text = is_bw and "✓ 僅黑白" or "僅黑白",
+                    width = card_inner_w - half_w - pill_gap,
+                    height = sc(38),
+                    text_font_size = 16,
+                    min_font_size = 14,
+                    bold = is_bw,
+                    radius = sc(16),
+                    primary = is_bw,
+                    tone = (not is_bw) and "chip" or nil,
+                    show_parent = self,
+                    callback = function()
+                        if gs and type(gs.saveSetting) == "function" then
+                            gs:saveSetting(UI.SETTING_COLOR_UI, "bw")
+                        end
+                        self:notifyChanged()
+                    end,
+                }),
+            })
+        end
+
+        -- Card 2: 下載與清單來源
+        local download_items = {
+            makeRow("下載加速鏡像", mirror_label, "設定", function()
+                self.plugin:openMirrorSettingsDialog(refresh_all)
+            end),
+            deps.VerticalSpan:new{ width = sc(10) },
+            deps.LineWidget:new{
+                dimen = deps.Geom:new{ w = card_inner_w, h = sc(1) },
+                background = theme.divider,
+            },
+            deps.VerticalSpan:new{ width = sc(10) },
+            makeRow("遠端字型清單", catalog_source, "管理", function()
+                self.plugin:openRemoteCatalogDialog(refresh_all)
+            end),
+        }
+
+        -- Card 3: 診斷與授權
+        local tool_gap = sc(8)
+        local tool_w = math.floor((card_inner_w - tool_gap) / 2)
+        local tool_items = {
+            deps.HorizontalGroup:new{
+                align = "center",
+                createButton(deps, {
+                    text = "裝置狀態與診斷",
+                    width = tool_w,
+                    height = sc(42),
+                    text_font_size = 17,
+                    min_font_size = 14,
+                    tone = "chip",
+                    show_parent = self,
+                    callback = function()
+                        self.plugin:showDirectoryStatus()
+                    end,
+                }),
+                deps.HorizontalSpan:new{ width = tool_gap },
+                createButton(deps, {
+                    text = "授權與官方來源",
+                    width = card_inner_w - tool_w - tool_gap,
+                    height = sc(42),
+                    text_font_size = 17,
+                    min_font_size = 14,
+                    tone = "chip",
+                    show_parent = self,
+                    callback = function()
+                        self.plugin:showLicensesAndSources()
+                    end,
+                }),
+            },
+        }
+
+        local body = deps.VerticalGroup:new{
+            align = "center",
+            header_block,
+            deps.VerticalSpan:new{ width = sc(12) },
+            makeCard("安裝與外觀", install_items),
+            deps.VerticalSpan:new{ width = sc(10) },
+            makeCard("下載與清單來源", download_items),
+            deps.VerticalSpan:new{ width = sc(10) },
+            makeCard("診斷與授權", tool_items),
+        }
+
+        self[1] = deps.FrameContainer:new{
+            width = sw,
+            height = sh,
+            padding_left = side_pad,
+            padding_right = side_pad,
+            padding_top = 0,
+            padding_bottom = 0,
+            bordersize = 0,
+            background = deps.Blitbuffer.COLOR_WHITE,
+            body,
+        }
+    end
+
+    return SettingsView
+end
+
 function UI.showSettingsHub(plugin, on_changed)
     local deps = loadUiDeps()
-    local mode = plugin:getInstallMode()
-    local mode_text = (mode == "shared") and "與原生書櫃共用" or "僅供 KOReader 使用"
-    local mirror_label = plugin:getMirrorSummaryLabel()
-    local catalog_source = plugin:getCatalogSourceLabel()
-    local dialog
-
-    local buttons = {
-            {
-                {
-                    text = "安裝位置：" .. mode_text,
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                        plugin:openInstallModePicker(on_changed)
-                    end,
-                },
-            },
-            {
-                {
-                    text = "下載加速鏡像：" .. mirror_label,
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                        plugin:openMirrorSettingsDialog(on_changed)
-                    end,
-                },
-            },
-            {
-                {
-                    text = "遠端字型清單：" .. catalog_source,
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                        plugin:openRemoteCatalogDialog(on_changed)
-                    end,
-                },
-            },
-            {
-                {
-                    text = "進階：裝置狀態與診斷",
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                        plugin:showDirectoryStatus()
-                    end,
-                },
-            },
-            {
-                {
-                    text = "授權與官方來源總覽",
-                    callback = function()
-                        deps.UIManager:close(dialog)
-                        plugin:showLicensesAndSources()
-                    end,
-                },
-            },
+    local SettingsView = buildSettingsViewClass(deps)
+    local view = SettingsView:new{
+        plugin = plugin,
+        on_changed = on_changed,
     }
-    local dev = deps.Device
-    local has_color_cap = dev
-        and (
-            (dev.screen and type(dev.screen.isColorEnabled) == "function" and dev.screen:isColorEnabled() == true)
-            or (type(dev.hasColorScreen) == "function" and dev:hasColorScreen() == true)
-        )
-    if has_color_cap then
-        local gs = _G.G_reader_settings
-        local is_bw = gs and type(gs.readSetting) == "function" and gs:readSetting(UI.SETTING_COLOR_UI) == "bw"
-        table.insert(buttons, {
-            {
-                text = "彩色介面主題：" .. (is_bw and "僅黑白" or "自動彩墨"),
-                callback = function()
-                    deps.UIManager:close(dialog)
-                    if gs and type(gs.saveSetting) == "function" then
-                        gs:saveSetting(UI.SETTING_COLOR_UI, is_bw and "auto" or "bw")
-                    end
-                    if type(on_changed) == "function" then
-                        on_changed()
-                    end
-                end,
-            },
-        })
-    end
-    table.insert(buttons, {
-        {
-            text = "關閉",
-            callback = function()
-                deps.UIManager:close(dialog)
-            end,
-        },
-    })
-
-    dialog = deps.ButtonDialog:new{
-        title = "設定與進階工具",
-        title_align = "center",
-        buttons = buttons,
-    }
-    deps.UIManager:show(dialog)
-    return dialog
+    deps.UIManager:show(view)
+    return view
 end
 
 -- Exposed for unit testing with mock KOReader widget environments.
@@ -2813,6 +3217,7 @@ UI._buildFontCardClass = buildFontCardClass
 UI._buildHomeViewClass = buildHomeViewClass
 UI._buildFontDetailViewClass = buildFontDetailViewClass
 UI._buildBeginnerGuideViewClass = buildBeginnerGuideViewClass
+UI._buildSettingsViewClass = buildSettingsViewClass
 UI._fitButtonFontSize = fitButtonFontSize
 
 return UI

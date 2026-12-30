@@ -679,4 +679,182 @@ describe("tcfontman.koplugin core", function()
         assert.is_nil(d4)
         assert.matches("TTC", e4)
     end)
+
+    it("provides CNS 11643 metadata, decluttered HomeView header, page jump, and card-based SettingsView", function()
+        local UI = dofile("ui.lua")
+        local sung = { id = "cns_tw_sung", name = "全字庫正宋體（TW-Sung）" }
+        local kai = { id = "cns_tw_kai", name = "全字庫正楷體（TW-Kai）" }
+        assert.matches("Ext%-B", UI.getFontSummary(sung))
+        assert.matches("Ext%-B", UI.getFontSummary(kai))
+        assert.matches("官方", UI.getFontBadge(sung))
+        assert.matches("官方", UI.getFontBadge(kai))
+        assert.matches("CNS 11643", UI.getFontRelationText(sung))
+        assert.matches("CNS 11643", UI.getFontRelationText(kai))
+        assert.matches("CNS 11643", UI.getFontLineage(sung))
+        assert.matches("CNS 11643", UI.getFontLineage(kai))
+
+        local guide_text = UI.buildBeginnerGuideText({ label = "Kindle" })
+        assert.matches("OGDL%-TW%-1%.0", guide_text)
+        assert.matches("全字庫", guide_text)
+
+        local created_texts = {}
+        local created_buttons = {}
+        local last_dialog = nil
+        local function mkWidget(name)
+            return {
+                new = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    o._name = name
+                    if type(o.text) == "string" then
+                        table.insert(created_texts, o.text)
+                    end
+                    o.getSize = o.getSize or function() return { w = 100, h = 40 } end
+                    if name == "InputContainer" and type(o.init) == "function" then
+                        o:init()
+                    end
+                    return o
+                end,
+                extend = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    return o
+                end,
+            }
+        end
+        local deps = {
+            Blitbuffer = { COLOR_BLACK = 0, COLOR_WHITE = 1, COLOR_DARK_GRAY = 2, COLOR_LIGHT_GRAY = 3 },
+            Device = {
+                screen = {
+                    getWidth = function() return 1072 end,
+                    getHeight = function() return 1448 end,
+                    isColorEnabled = function() return true end,
+                },
+            },
+            Geom = { new = function(_, o) return o end },
+            GestureRange = { new = function(_, o) return o end },
+            FocusManager = mkWidget("FocusManager"),
+            InputContainer = mkWidget("InputContainer"),
+            Button = {
+                new = function(_, o)
+                    o = o or {}
+                    table.insert(created_buttons, o)
+                    function o:getSize() return { w = 80, h = 40 } end
+                    return o
+                end,
+            },
+            ButtonDialog = {
+                new = function(_, o)
+                    last_dialog = o
+                    return o
+                end,
+            },
+            TextWidget = mkWidget("TextWidget"),
+            TextBoxWidget = mkWidget("TextBoxWidget"),
+            VerticalGroup = mkWidget("VerticalGroup"),
+            HorizontalGroup = mkWidget("HorizontalGroup"),
+            VerticalSpan = mkWidget("VerticalSpan"),
+            HorizontalSpan = mkWidget("HorizontalSpan"),
+            LineWidget = mkWidget("LineWidget"),
+            LeftContainer = mkWidget("LeftContainer"),
+            RightContainer = mkWidget("RightContainer"),
+            CenterContainer = mkWidget("CenterContainer"),
+            BottomContainer = mkWidget("BottomContainer"),
+            OverlapGroup = mkWidget("OverlapGroup"),
+            FrameContainer = mkWidget("FrameContainer"),
+            UIManager = { show = function() end, close = function() end, setDirty = function() end },
+            sc = function(v) return v end,
+            getFace = function() return {} end,
+        }
+
+        local fake_fonts = {}
+        for i = 1, 17 do
+            table.insert(fake_fonts, {
+                id = (i == 1) and "cns_tw_sung" or ("f" .. i),
+                name = "字型 " .. i,
+                category = "宋體",
+                fallback_pack = (i == 1) and { label = "Ext-B", download_size = 1024 } or nil,
+            })
+        end
+        local stub_plugin = {
+            catalog = {
+                loadCatalog = function() return { fonts = fake_fonts }, nil, nil end,
+                loadInstalled = function() return {} end,
+                getFontStatus = function() return "installed", nil end,
+                getVariantKeys = function() return {} end,
+                resolveFontTarget = function() return { download_size = 1024 } end,
+            },
+            getFallbackPackStatus = function(_, font)
+                if font and font.id == "cns_tw_sung" then
+                    return { pack = font.fallback_pack, exists = true, active = true }
+                end
+                return nil
+            end,
+            getInstallMode = function() return "koreader" end,
+            getTargetDir = function() return "/tmp" end,
+            getMirrorSummaryLabel = function() return "未啟用" end,
+            getCatalogSourceLabel = function() return "內建清單" end,
+            platform_info = { label = "Android 閱讀器" },
+            openBeginnerGuide = function() end,
+        }
+
+        local FontCard = UI._buildFontCardClass(deps)
+        local HomeView = UI._buildHomeViewClass(deps, FontCard)
+        local home = HomeView:new{ plugin = stub_plugin }
+        home:init()
+
+        -- Main header should NOT show redundant Android mode summary subtitle
+        local all_text = table.concat(created_texts, "\n")
+        assert.is_nil(all_text:find("Android 閱讀器 · 僅供 KOReader 使用", 1, true))
+        -- Active Ext-B badge should appear on FontCard
+        assert.matches("✓Ext%-B", all_text)
+
+        -- Quick page jump appears when total_pages > 2
+        local jump_btn = nil
+        for _, b in ipairs(created_buttons) do
+            if type(b.text) == "string" and b.text:find("▾", 1, true) then
+                jump_btn = b
+                break
+            end
+        end
+        assert.is_not_nil(jump_btn)
+        jump_btn.callback()
+        assert.is_not_nil(last_dialog)
+        assert.matches("快速跳頁", last_dialog.title)
+
+        -- Full-screen card-based SettingsView
+        created_texts = {}
+        created_buttons = {}
+        local fake_gs = {}
+        local prev_gs = _G.G_reader_settings
+        _G.G_reader_settings = {
+            readSetting = function(_, k) return fake_gs[k] end,
+            saveSetting = function(_, k, v) fake_gs[k] = v end,
+        }
+        local changed_hits = 0
+        local SettingsView = UI._buildSettingsViewClass(deps)
+        local sv = SettingsView:new{
+            plugin = stub_plugin,
+            on_changed = function() changed_hits = changed_hits + 1 end,
+        }
+        sv:init()
+        local settings_text = table.concat(created_texts, "\n")
+        assert.matches("安裝與外觀", settings_text)
+        assert.matches("Android 閱讀器 · 僅供 KOReader 使用", settings_text)
+        assert.matches("下載與清單來源", settings_text)
+        assert.matches("診斷與授權", settings_text)
+
+        local bw_btn = nil
+        for _, b in ipairs(created_buttons) do
+            if b.text == "僅黑白" then
+                bw_btn = b
+                break
+            end
+        end
+        assert.is_not_nil(bw_btn)
+        bw_btn.callback()
+        assert.equals("bw", fake_gs[UI.SETTING_COLOR_UI])
+        assert.equals(1, changed_hits)
+        _G.G_reader_settings = prev_gs
+    end)
 end)
