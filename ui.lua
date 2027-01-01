@@ -1317,6 +1317,16 @@ local function buildHomeViewClass(deps, FontCard)
                 end,
             },
             {
+                id = "check_update",
+                icon = "appbar.tools",
+                text = "檢查外掛更新",
+                callback = function()
+                    if self.plugin and type(self.plugin.checkForPluginUpdate) == "function" then
+                        self.plugin:checkForPluginUpdate()
+                    end
+                end,
+            },
+            {
                 id = "exit",
                 icon = "close",
                 text = "關閉繁中字型管理",

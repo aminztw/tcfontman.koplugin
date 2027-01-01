@@ -23,13 +23,13 @@ jobs:
 
       - name: Syntax check runtime Lua files
         run: |
-          for f in _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua ui.lua main.lua; do
+          for f in _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua updater.lua ui.lua main.lua; do
             echo "Checking $f"
             luajit -bl "$f" /dev/null
           done
 
       - name: Run luacheck
-        run: luacheck _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua ui.lua main.lua
+        run: luacheck _meta.lua platform.lua catalog.lua mirror.lua progress.lua downloader.lua updater.lua ui.lua main.lua
 
       - name: Run unit tests
         run: luajit test.lua
@@ -45,6 +45,7 @@ jobs:
             mirror.lua \
             progress.lua \
             downloader.lua \
+            updater.lua \
             ui.lua \
             main.lua \
             fonts.json \

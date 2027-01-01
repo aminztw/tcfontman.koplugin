@@ -108,6 +108,7 @@ end
 
 local spec_files = {
     "spec/tcfontman_spec.lua",
+    "spec/updater_spec.lua",
 }
 
 for __, file in ipairs(spec_files) do

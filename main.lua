@@ -30,6 +30,7 @@ local Catalog = dofile(plugin_dir .. "/catalog.lua")
 local Mirror = dofile(plugin_dir .. "/mirror.lua")
 local Progress = dofile(plugin_dir .. "/progress.lua")
 local Downloader = dofile(plugin_dir .. "/downloader.lua")
+local Updater = dofile(plugin_dir .. "/updater.lua")
 local UI = dofile(plugin_dir .. "/ui.lua")
 
 local SETTING_INSTALL_MODE = "tcfontman_install_mode"
@@ -57,6 +58,7 @@ function TCFontMan:init()
     self.platform_info = Platform.detect()
     self.cache_dir = Platform.getCacheDir()
     self.state_dir = Platform.getStateDir()
+    self.plugin_dir = plugin_dir
     self.catalog = Catalog.new(plugin_dir, self.state_dir)
     self.ui.menu:registerToMainMenu(self)
 end
@@ -491,6 +493,137 @@ function TCFontMan:promptRemoteCatalogUrl(on_changed)
     }
     UIManager:show(dialog)
     dialog:onShowKeyboard()
+end
+
+function TCFontMan:checkForPluginUpdate()
+    local cur_ver = Updater.getCurrentVersion(self.plugin_dir)
+    NetworkMgr:runWhenOnline(function()
+        Trapper:wrap(function()
+            local tmp_path = self.cache_dir .. "/plugin_manifest.tmp"
+            local pid_file = self.cache_dir .. "/plugin_manifest.pid"
+            if lfs.attributes(self.cache_dir, "mode") ~= "directory" then
+                util.makePath(self.cache_dir)
+            end
+            os.remove(tmp_path)
+            os.remove(pid_file)
+            local msg = "正在檢查繁中字型管理最新版本…"
+            local info_msg = InfoMessage:new{ text = msg }
+            UIManager:show(info_msg)
+            local completed, ok, body_or_err = Trapper:dismissableRunInSubprocess(function()
+                local raw, ferr = Downloader.fetchText(Updater.MANIFEST_URL, self.cache_dir, 256 * 1024, {
+                    tmp_path = tmp_path,
+                    pid_file = pid_file,
+                    user_agent = socketutil.USER_AGENT or "KOReader-tcfontman",
+                })
+                if not raw then
+                    return false, ferr
+                end
+                return true, raw
+            end, info_msg)
+            UIManager:close(info_msg)
+            if not completed then
+                Downloader.killSubprocessChild(pid_file)
+                os.remove(tmp_path)
+                return
+            end
+            if not ok then
+                UIManager:show(InfoMessage:new{
+                    text = "檢查更新失敗：\n" .. tostring(body_or_err),
+                })
+                return
+            end
+            local manifest, perr = Updater.parseManifest(body_or_err)
+            if not manifest then
+                UIManager:show(InfoMessage:new{
+                    text = "解析更新資訊失敗：\n" .. tostring(perr),
+                })
+                return
+            end
+            if Updater.compareVersions(cur_ver, manifest.version) >= 0 then
+                UIManager:show(InfoMessage:new{
+                    text = string.format("目前已是最新版本（v%s）！", cur_ver),
+                    timeout = 3,
+                })
+                return
+            end
+            local lines = {
+                string.format("發現新版本：v%s（目前 v%s）", manifest.version, cur_ver),
+            }
+            if manifest.notes and manifest.notes ~= "" then
+                lines[#lines + 1] = "\n" .. manifest.notes
+            end
+            if manifest.zip_size_bytes and manifest.zip_size_bytes > 0 then
+                lines[#lines + 1] = string.format("\n安裝包大小：約 %d KB", math.ceil(manifest.zip_size_bytes / 1024))
+            end
+            local can_ota = manifest.zip_url_safe == true
+                and type(manifest.zip_sha256) == "string"
+                and #manifest.zip_sha256 == 64
+                and Updater.canSelfUpdate({ plugin_dir = self.plugin_dir, lfs = lfs })
+            if can_ota then
+                lines[#lines + 1] = "\n是否立即下載並自動更新？（完成後需重啟 KOReader）"
+                UIManager:show(ConfirmBox:new{
+                    text = table.concat(lines, ""),
+                    ok_text = "立即更新",
+                    cancel_text = "稍後再說",
+                    ok_callback = function()
+                        self:installPluginUpdate(manifest)
+                    end,
+                })
+                return
+            end
+            lines[#lines + 1] = "\n請至以下頁面下載更新：\n" .. Updater.RELEASES_URL
+            UIManager:show(InfoMessage:new{
+                text = table.concat(lines, ""),
+            })
+        end)
+    end)
+end
+
+function TCFontMan:installPluginUpdate(manifest)
+    NetworkMgr:runWhenOnline(function()
+        Trapper:wrap(function()
+            local dl_msg = string.format("正在下載並驗證繁中字型管理 v%s…", tostring(manifest.version or ""))
+            local pid_file = self.cache_dir .. "/plugin_update.pid"
+            local toast = Progress.Toast:new{ text = dl_msg }
+            UIManager:show(toast)
+            local completed, ok, res = Trapper:dismissableRunInSubprocess(function()
+                return Updater.installUpdate(manifest, {
+                    plugin_dir = self.plugin_dir,
+                    lfs = lfs,
+                    download_fn = function(url, dst)
+                        local ok_dl, dl_err = Downloader.downloadToFile(url, dst, {
+                            pid_file = pid_file,
+                            user_agent = socketutil.USER_AGENT or "KOReader-tcfontman",
+                        })
+                        return ok_dl, dl_err
+                    end,
+                })
+            end, toast)
+            toast.dismiss_callback = nil
+            toast:close()
+            if not completed then
+                Downloader.killSubprocessChild(pid_file)
+                UIManager:show(InfoMessage:new{ text = "已取消自動更新。" })
+                return
+            end
+            if not ok then
+                UIManager:show(InfoMessage:new{
+                    text = string.format(
+                        "自動更新失敗：%s\n\n原外掛檔案未受影響。您也可以手動下載更新：\n%s",
+                        tostring(res or "unknown"),
+                        Updater.RELEASES_URL
+                    ),
+                })
+                return
+            end
+            UIManager:show(InfoMessage:new{
+                text = string.format(
+                    "已成功更新至繁中字型管理 v%s！\n\n請重新啟動 KOReader 以載入新版本。",
+                    tostring((type(res) == "table" and res.version) or manifest.version or "")
+                ),
+            })
+        end)
+    end)
 end
 
 function TCFontMan:updateRemoteCatalog(url, on_changed)

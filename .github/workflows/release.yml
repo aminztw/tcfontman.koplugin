@@ -49,6 +49,7 @@ jobs:
             mirror.lua \
             progress.lua \
             downloader.lua \
+            updater.lua \
             ui.lua \
             main.lua \
             fonts.json \
