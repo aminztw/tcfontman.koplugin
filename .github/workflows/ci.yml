@@ -34,6 +34,11 @@ jobs:
       - name: Run unit tests
         run: luajit test.lua
 
+      - name: Check Python update checker tool and tests
+        run: |
+          python3 -m py_compile tools/*.py
+          python3 -m unittest -v tools/test_check_font_updates.py
+
       - name: Test zip packaging
         run: |
           rm -rf dist
@@ -64,7 +69,7 @@ jobs:
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/main.lua'
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/_meta.lua'
           unzip -l dist/tcfontman.koplugin.zip | grep -q 'tcfontman.koplugin/fonts.json'
-          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|spec/|test\.lua|\.git/|\.github/|.*\._)'; then
+          if unzip -l dist/tcfontman.koplugin.zip | grep -qE 'tcfontman\.koplugin/(DEVELOPMENT\.md|spec/|tools/|test\.lua|\.git/|\.github/|.*\._)'; then
             echo "Unexpected development or metadata files found in zip"
             exit 1
           fi
