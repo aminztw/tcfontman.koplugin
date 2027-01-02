@@ -661,6 +661,125 @@ describe("tcfontman.koplugin core", function()
         assert.equals("appbar.settings,appbar.tools,close,info", table.concat(created_icons, ","))
     end)
 
+    it("renders rounded B&W primary CTAs and filter chips without invertRect preselect", function()
+        local UI = dofile("ui.lua")
+        local created_buttons = {}
+
+        local function mkWidget(kind)
+            return {
+                extend = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    return o
+                end,
+                new = function(self, o)
+                    o = o or {}
+                    setmetatable(o, { __index = self })
+                    o._kind = kind
+                    if kind == "Button" then
+                        o.frame = { color = o.background or o.border_color }
+                        o.label_widget = { fgcolor = 0 }
+                        table.insert(created_buttons, o)
+                    end
+                    o.getSize = o.getSize or function()
+                        return { w = o.width or 100, h = o.height or 40 }
+                    end
+                    if kind == "InputContainer" and type(o.init) == "function" and not o._skip_auto_init then
+                        o:init()
+                    end
+                    return o
+                end,
+            }
+        end
+
+        local bb = {
+            COLOR_BLACK = 0,
+            COLOR_WHITE = 1,
+            COLOR_DARK_GRAY = 2,
+            COLOR_LIGHT_GRAY = 3,
+        }
+        local deps = {
+            Blitbuffer = bb,
+            Device = { screen = { getWidth = function() return 1072 end, getHeight = function() return 1448 end } },
+            Geom = mkWidget("Geom"),
+            GestureRange = mkWidget("GestureRange"),
+            FocusManager = mkWidget("FocusManager"),
+            InputContainer = mkWidget("InputContainer"),
+            Button = mkWidget("Button"),
+            ButtonDialog = mkWidget("ButtonDialog"),
+            IconWidget = mkWidget("IconWidget"),
+            TextWidget = mkWidget("TextWidget"),
+            TextBoxWidget = mkWidget("TextBoxWidget"),
+            VerticalGroup = mkWidget("VerticalGroup"),
+            HorizontalGroup = mkWidget("HorizontalGroup"),
+            VerticalSpan = mkWidget("VerticalSpan"),
+            HorizontalSpan = mkWidget("HorizontalSpan"),
+            LineWidget = mkWidget("LineWidget"),
+            LeftContainer = mkWidget("LeftContainer"),
+            RightContainer = mkWidget("RightContainer"),
+            CenterContainer = mkWidget("CenterContainer"),
+            BottomContainer = mkWidget("BottomContainer"),
+            OverlapGroup = mkWidget("OverlapGroup"),
+            FrameContainer = mkWidget("FrameContainer"),
+            UIManager = { show = function() end, close = function() end, setDirty = function() end },
+            sc = function(v) return v end,
+            getFace = function() return {} end,
+        }
+
+        local FontCard = UI._buildFontCardClass(deps)
+        local HomeView = UI._buildHomeViewClass(deps, FontCard)
+        local sample_font = {
+            id = "iansui",
+            name = "芫荽",
+            category = "楷書",
+            supports_s2t = false,
+            recommended = false,
+            variants = { default = { download_size = 4600000 } },
+        }
+        local stub_plugin = {
+            catalog = {
+                loadCatalog = function() return { fonts = { sample_font } }, nil, nil end,
+                loadInstalled = function() return {} end,
+                getFontStatus = function() return "not_installed", nil end,
+                getVariantKeys = function() return { "default" } end,
+                resolveFontTarget = function() return { download_size = 4600000 } end,
+            },
+            getInstallMode = function() return "koreader" end,
+            getTargetDir = function() return "/tmp" end,
+            platform_info = { label = "Kindle" },
+            openBeginnerGuide = function() end,
+        }
+        local view = HomeView:new{ plugin = stub_plugin, _skip_auto_init = true }
+        view:init()
+
+        local found_all_chip = false
+        local found_unselected_chip = false
+        local found_install_cta = false
+        for _, b in ipairs(created_buttons) do
+            assert.is_false(b.preselect == true)
+            if b.text == "全部" then
+                found_all_chip = true
+                assert.equals(bb.COLOR_LIGHT_GRAY, b.background)
+                assert.equals(bb.COLOR_BLACK, b.frame.color)
+                assert.equals(2, b.bordersize)
+            elseif b.text == "★精選" then
+                found_unselected_chip = true
+                assert.equals(bb.COLOR_WHITE, b.background)
+                assert.equals(bb.COLOR_DARK_GRAY, b.frame.color)
+                assert.equals(1, b.bordersize)
+            elseif b.text == "安裝" then
+                found_install_cta = true
+                assert.equals(bb.COLOR_LIGHT_GRAY, b.background)
+                assert.equals(bb.COLOR_BLACK, b.frame.color)
+                assert.equals(bb.COLOR_BLACK, b.label_widget.fgcolor)
+                assert.equals(2, b.bordersize)
+            end
+        end
+        assert.is_true(found_all_chip)
+        assert.is_true(found_unselected_chip)
+        assert.is_true(found_install_cta)
+    end)
+
     it("validates fallback_pack security rules in Catalog", function()
         local function checkWithPack(url, sha, fname)
             local json_str = string.format(

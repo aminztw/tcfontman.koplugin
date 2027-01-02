@@ -920,13 +920,12 @@ local function createButton(deps, opts)
     local min_size = opts.min_font_size or 11
     local chosen_size = fitButtonFontSize(deps, opts.text or "", opts.width, initial_size, min_size, bold, pad_h)
 
-    local btn_preselect = is_primary
-    local btn_bg = nil
-    local btn_border = opts.border_color or deps.Blitbuffer.COLOR_BLACK
+    local bb = deps.Blitbuffer
+    local btn_bg = opts.background
+    local btn_border = opts.border_color or bb.COLOR_BLACK
     local btn_bsize = opts.bordersize or sc(1)
 
     if theme.is_color then
-        btn_preselect = false
         local tone = opts.tone
         if tone == "accent" then
             btn_bg = theme.accent_bg
@@ -949,6 +948,13 @@ local function createButton(deps, opts)
             btn_border = opts.border_color or theme.border
             btn_bsize = opts.bordersize or sc(1)
         end
+    elseif is_primary then
+        btn_bg = bb.COLOR_LIGHT_GRAY
+        btn_border = bb.COLOR_BLACK
+        btn_bsize = opts.bordersize or sc(2)
+    elseif opts.tone == "chip" then
+        btn_bg = opts.background or bb.COLOR_WHITE
+        btn_border = opts.border_color or bb.COLOR_DARK_GRAY
     end
 
     local btn = deps.Button:new{
@@ -964,14 +970,14 @@ local function createButton(deps, opts)
         padding_v = pad_v,
         width = opts.width,
         height = opts.height,
-        preselect = btn_preselect,
+        preselect = false,
         allow_flash = false,
         enabled = (opts.enabled ~= false),
         show_parent = opts.show_parent,
         callback = opts.callback,
     }
     -- KOReader Button:init() overrides frame.color with background when background is set
-    if theme.is_color and btn and btn.frame and btn_border then
+    if btn and btn.frame and btn_border then
         btn.frame.color = btn_border
     end
     return btn
@@ -1466,7 +1472,7 @@ local function buildHomeViewClass(deps, FontCard)
                     radius = sc(14),
                     padding_h = sc(4),
                     primary = (self.filter == chosen),
-                    tone = (self.filter ~= chosen) and "chip" or nil,
+                    tone = "chip",
                     show_parent = self,
                     callback = function()
                         if self.filter ~= chosen then
@@ -2670,6 +2676,7 @@ local function buildBeginnerGuideViewClass(deps)
                 min_font_size = 16,
                 padding_h = sc(4),
                 primary = (self.page == target_page),
+                tone = "chip",
                 show_parent = self,
                 callback = function()
                     if self.page ~= target_page then
@@ -3110,7 +3117,7 @@ local function buildSettingsViewClass(deps)
                     bold = not is_bw,
                     radius = sc(16),
                     primary = not is_bw,
-                    tone = is_bw and "chip" or nil,
+                    tone = "chip",
                     show_parent = self,
                     callback = function()
                         if gs and type(gs.saveSetting) == "function" then
@@ -3129,7 +3136,7 @@ local function buildSettingsViewClass(deps)
                     bold = is_bw,
                     radius = sc(16),
                     primary = is_bw,
-                    tone = (not is_bw) and "chip" or nil,
+                    tone = "chip",
                     show_parent = self,
                     callback = function()
                         if gs and type(gs.saveSetting) == "function" then
